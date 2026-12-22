@@ -1,0 +1,57 @@
+import { safeEqualHex } from "./crypto";
+
+export class CsrfError extends Error {
+  readonly status = 403;
+  constructor(message = "CSRF verification failed.") {
+    super(message);
+  }
+}
+
+export function verifySameOrigin(request: Request): void {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
+
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
+
+  const allowedHosts = new Set<string>();
+  if (host) allowedHosts.add(host.toLowerCase());
+  if (configuredOrigin) {
+    try {
+      allowedHosts.add(new URL(configuredOrigin).host.toLowerCase());
+    } catch {
+      // ignore invalid env value
+    }
+  }
+
+  const candidate = origin || referer;
+  if (!candidate) {
+    // Reject missing Origin/Referer on browser state-changing requests unless explicitly non-browser test
+    throw new CsrfError("Missing Origin header.");
+  }
+
+  let candidateHost = "";
+  try {
+    candidateHost = new URL(candidate).host.toLowerCase();
+  } catch {
+    throw new CsrfError("Invalid Origin header.");
+  }
+
+  if (!allowedHosts.has(candidateHost)) {
+    throw new CsrfError("Cross-origin request blocked.");
+  }
+}
+
+export function verifyCsrfToken(request: Request, sessionCsrfToken: string): void {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
+
+  verifySameOrigin(request);
+
+  const headerToken = request.headers.get("x-csrf-token");
+  if (!headerToken || !safeEqualHex(headerToken, sessionCsrfToken)) {
+    throw new CsrfError("Invalid CSRF token.");
+  }
+}

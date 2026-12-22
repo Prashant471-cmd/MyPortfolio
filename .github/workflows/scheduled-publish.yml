@@ -1,0 +1,19 @@
+name: Scheduled Publish Trigger
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  publish-due:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger due scheduled content publish
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$SITE_URL" && test -n "$CRON_SECRET"
+          curl -fsSL -X POST "$SITE_URL/api/cron/publish" \
+            -H "Authorization: Bearer $CRON_SECRET"

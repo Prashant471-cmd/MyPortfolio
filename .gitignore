@@ -1,15 +1,34 @@
-# v0 sandbox internal files
+# Environment & secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Build outputs
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Dependencies
+node_modules/
+
+# Local dev database & private upload storage
+.local-data/
+.local-storage/
+
+# Test & QA artifacts
+playwright-report/
+test-results/
+coverage/
+*.log
+
+# OS / IDE / legacy sandbox files
+.DS_Store
+Thumbs.db
 __v0_runtime_loader.js
 __v0_devtools.tsx
 __v0_jsx-dev-runtime.ts
 .snowflake/
 .v0-trash/
 .vercel/
-
-# Environment variables
-.env*.local
-
-# Common ignores
-node_modules
-.next/
-.DS_Store
+www.prashantdeuja.com.np

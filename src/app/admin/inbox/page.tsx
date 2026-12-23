@@ -138,7 +138,7 @@ export default function AdminInboxPage() {
       <ConfirmDialog
         open={Boolean(deleteId)}
         title="Delete message permanently?"
-        description="This contact submission will be removed from PostgreSQL and cannot be recovered."
+        description="This contact submission will be removed from your database and cannot be recovered."
         confirmLabel="Delete message"
         onCancel={() => setDeleteId(null)}
         onConfirm={confirmDelete}

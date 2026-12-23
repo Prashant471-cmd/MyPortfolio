@@ -49,7 +49,10 @@ export function ContactFormBlock({
   };
 
   return (
-    <section className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+    <section
+      id="contact-form"
+      className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)] scroll-mt-20"
+    >
       <div className="page-container max-w-[720px]">
         <div className="space-y-2 mb-8">
           <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.75rem)] font-extrabold tracking-[-0.03em]">

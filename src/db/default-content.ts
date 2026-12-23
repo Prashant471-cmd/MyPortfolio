@@ -364,6 +364,21 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
       showCopyEmail: true,
     },
   },
+  {
+    id: "home-contact-form",
+    type: "contact_form",
+    visible: true,
+    variant: "default",
+    background: "canvas",
+    spacingTop: "md",
+    spacingBottom: "lg",
+    data: {
+      heading: "Send a message",
+      subtitle:
+        "Messages sent here go straight to my private portfolio inbox. Prefer email? Use the button above.",
+      submitLabel: "Send message",
+    },
+  },
 ];
 
 export interface SeedCaseStudy {

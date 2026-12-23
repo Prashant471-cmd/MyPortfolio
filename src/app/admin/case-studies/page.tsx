@@ -104,6 +104,7 @@ export default function AdminCaseStudiesPage() {
   const [previewRefresh, setPreviewRefresh] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState<{ tone: "success" | "warning" | "error"; msg: string } | null>(null);
 
   const load = useCallback(async (selectId?: string) => {
@@ -190,6 +191,8 @@ export default function AdminCaseStudiesPage() {
   };
 
   const createNew = async () => {
+    if (creating) return;
+    setCreating(true);
     const slug = `new-project-${Date.now().toString(36)}`;
     const res = await adminFetch<{ caseStudy: CaseStudyRow }>("/api/admin/case-studies", {
       method: "POST",
@@ -197,14 +200,16 @@ export default function AdminCaseStudiesPage() {
         slug,
         title: "New Case Study",
         status: "draft",
+        featured: false,
         blocks: [newBlock("text")],
       }),
     });
+    setCreating(false);
     if (!res.ok) {
       setToast({ tone: "error", msg: res.data.error || "Could not create case study." });
       return;
     }
-    setToast({ tone: "success", msg: "Draft case study created." });
+    setToast({ tone: "success", msg: "Draft case study created (hidden until published)." });
     await load(res.data.caseStudy.id);
   };
 
@@ -227,8 +232,8 @@ export default function AdminCaseStudiesPage() {
       subtitle="Flexible block editor with draft preview, scheduling & version history"
       actions={
         <>
-          <button type="button" onClick={createNew} className="nm-btn h-10 px-4 inline-flex items-center gap-1.5 text-sm">
-            <Plus className="h-4 w-4" /> New
+          <button type="button" disabled={creating} onClick={createNew} className="nm-btn h-10 px-4 inline-flex items-center gap-1.5 text-sm">
+            <Plus className="h-4 w-4" /> {creating ? "Creating..." : "New"}
           </button>
           <button type="button" disabled={!form} onClick={() => setHistoryOpen(true)} className="nm-btn h-10 px-4 inline-flex items-center gap-1.5 text-sm">
             <History className="h-4 w-4" /> History
@@ -323,6 +328,78 @@ export default function AdminCaseStudiesPage() {
                 <span>Overview</span>
                 <textarea rows={2} value={form.overview} onChange={(e) => setForm({ ...form, overview: e.target.value })} className="nm-inset w-full p-3 text-sm" />
               </label>
+
+              <div className="nm-card-pressed p-4 rounded-[18px] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[color:var(--nm-ink)]">
+                    Home Card Preview Images ({form.cardImagesJson.length}/2)
+                  </span>
+                  {form.cardImagesJson.length < 2 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          cardImagesJson: [
+                            ...form.cardImagesJson,
+                            { url: "/media/attendance-1.webp", alt: `${form.title} screenshot` },
+                          ],
+                        })
+                      }
+                      className="nm-btn h-8 px-3 text-xs inline-flex items-center gap-1"
+                    >
+                      <Plus className="h-3 w-3" /> Add image
+                    </button>
+                  )}
+                </div>
+                {form.cardImagesJson.length === 0 ? (
+                  <p className="text-xs text-[color:var(--nm-muted)]">
+                    No thumbnail yet — add 1 image for Desktop layout or 2 for Dual Web / Dual Phone.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {form.cardImagesJson.map((img, i) => (
+                      <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                        <input
+                          value={img.url}
+                          placeholder="/media/..."
+                          aria-label={`Card image ${i + 1} URL`}
+                          onChange={(e) => {
+                            const next = [...form.cardImagesJson];
+                            next[i] = { ...img, url: e.target.value };
+                            setForm({ ...form, cardImagesJson: next });
+                          }}
+                          className="sm:col-span-5 nm-inset h-9 px-3 text-xs"
+                        />
+                        <input
+                          value={img.alt}
+                          placeholder="Alt text"
+                          aria-label={`Card image ${i + 1} alt text`}
+                          onChange={(e) => {
+                            const next = [...form.cardImagesJson];
+                            next[i] = { ...img, alt: e.target.value };
+                            setForm({ ...form, cardImagesJson: next });
+                          }}
+                          className="sm:col-span-5 nm-inset h-9 px-3 text-xs"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove card image ${i + 1}`}
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              cardImagesJson: form.cardImagesJson.filter((_, idx) => idx !== i),
+                            })
+                          }
+                          className="sm:col-span-2 nm-btn h-9 px-2 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center justify-center"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[color:var(--nm-ink)]">

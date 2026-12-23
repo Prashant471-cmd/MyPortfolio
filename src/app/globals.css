@@ -585,16 +585,16 @@
 /* Native CSS scroll-driven animation progressive enhancement */
 @supports (animation-timeline: view()) {
   @keyframes nm-scroll-fade-up {
-    entry 0% { opacity: 0; transform: translateY(18px); }
-    entry 28% { opacity: 1; transform: translateY(0); }
-    exit 65% { opacity: 1; transform: translateY(0); }
-    exit 100% { opacity: 0.88; transform: translateY(-8px); }
+    entry 0% { opacity: 0; transform: translateY(16px); }
+    entry 18% { opacity: 1; transform: translateY(0); }
+    exit 70% { opacity: 1; transform: translateY(0); }
+    exit 100% { opacity: 0.90; transform: translateY(-6px); }
   }
   @keyframes nm-scroll-fade {
     entry 0% { opacity: 0; }
-    entry 28% { opacity: 1; }
-    exit 65% { opacity: 1; }
-    exit 100% { opacity: 0.88; }
+    entry 18% { opacity: 1; }
+    exit 70% { opacity: 1; }
+    exit 100% { opacity: 0.90; }
   }
   .section-reveal[data-reveal-mode="css"] {
     animation: nm-scroll-fade-up linear both;

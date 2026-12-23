@@ -40,12 +40,12 @@ function CaseStudyCardMedia({ project }: { project: CaseStudyCard }) {
   }
   if (project.cardLayout === "desktop") {
     return (
-      <div className="w-full h-full p-5 sm:p-6 md:p-7 flex items-center justify-center">
+      <div className="w-full h-full p-4 sm:p-5 md:p-6 flex items-center justify-center">
         <div className="w-full overflow-hidden rounded-[12px] bg-[color:var(--nm-surface-raised)] shadow-[var(--nm-elev-3)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1 group-hover:scale-[1.015]">
           <img
             src={imgs[0].url}
             alt={imgs[0].alt || `${project.title} screenshot`}
-            className="w-full aspect-[16/9] object-cover object-top"
+            className="w-full h-auto block"
           />
         </div>
       </div>
@@ -212,7 +212,7 @@ export function BlockRenderer({
                   enabled={block.revealEnabled}
                   durationMs={block.revealDurationMs}
                   style={block.revealStyle}
-                  className="py-16 md:py-24 lg:py-28"
+                  className="py-16 md:py-24 lg:py-28 scroll-mt-20"
                 >
                   <div className="page-container">
                     <div
@@ -314,7 +314,7 @@ export function BlockRenderer({
                   enabled={block.revealEnabled}
                   durationMs={block.revealDurationMs}
                   style={block.revealStyle}
-                  className="py-16 md:py-24 lg:py-28"
+                  className="py-16 md:py-24 lg:py-28 scroll-mt-20"
                 >
                   <div className="page-container">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 items-start">

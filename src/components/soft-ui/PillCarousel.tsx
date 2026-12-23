@@ -160,7 +160,7 @@ export function PillCarousel({
                   draggable={false}
                   className={
                     isMobileFrames
-                      ? "max-h-full w-auto rounded-[12px] shadow-[var(--nm-elev-2)] object-contain"
+                      ? "max-h-full w-auto rounded-[12px] object-contain"
                       : "w-full h-full object-contain rounded-[12px]"
                   }
                 />
@@ -189,7 +189,7 @@ export function PillCarousel({
                   draggable={false}
                   className={
                     isMobileFrames
-                      ? "max-h-full w-auto rounded-[12px] shadow-[var(--nm-elev-2)] object-contain"
+                      ? "max-h-full w-auto rounded-[12px] object-contain"
                       : "w-full h-full object-contain rounded-[12px]"
                   }
                 />
@@ -197,66 +197,66 @@ export function PillCarousel({
             );
           })
         )}
-
-        {/* Reference 2 — Translucent blurred pill-dot indicator with expanding timer pill */}
-        {total > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-            <div className="nm-carousel-pill">
-              {total <= 10 ? (
-                slides.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    aria-label={`Go to slide ${i + 1}`}
-                    aria-current={i === index ? "true" : undefined}
-                    onClick={() => goTo(i)}
-                    className="nm-carousel-dot"
-                  >
-                    <span className="nm-carousel-dot-track">
-                      <span
-                        key={i === index ? `${timerKey}-${isPaused}` : "idle"}
-                        data-playing={i === index && !isPaused}
-                        className="nm-carousel-dot-fill"
-                        style={
-                          i === index && !isPaused
-                            ? { animationDuration: `${intervalMs}ms` }
-                            : undefined
-                        }
-                      />
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <span className="px-2 text-xs font-bold text-[color:var(--nm-pill-glass-ink)] tabular-nums">
-                  {index + 1} / {total}
-                </span>
-              )}
-
-              {canAutoplay && (
-                <button
-                  type="button"
-                  aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
-                  onClick={() => {
-                    setUserPaused((p) => !p);
-                    setTimerKey((k) => k + 1);
-                  }}
-                  className="ml-1 min-w-[24px] min-h-[24px] rounded-full inline-flex items-center justify-center text-[color:var(--nm-pill-glass-ink)] hover:bg-white/15 cursor-pointer border-0 bg-transparent"
-                >
-                  {userPaused ? (
-                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Translucent blurred pill-dot indicator placed below the viewport so it never covers app UI */}
+      {total > 1 && (
+        <div className="mt-5 flex justify-center">
+          <div className="nm-carousel-pill">
+            {total <= 10 ? (
+              slides.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === index ? "true" : undefined}
+                  onClick={() => goTo(i)}
+                  className="nm-carousel-dot"
+                >
+                  <span className="nm-carousel-dot-track">
+                    <span
+                      key={i === index ? `${timerKey}-${isPaused}` : "idle"}
+                      data-playing={i === index && !isPaused}
+                      className="nm-carousel-dot-fill"
+                      style={
+                        i === index && !isPaused
+                          ? { animationDuration: `${intervalMs}ms` }
+                          : undefined
+                      }
+                    />
+                  </span>
+                </button>
+              ))
+            ) : (
+              <span className="px-2 text-xs font-bold text-[color:var(--nm-pill-glass-ink)] tabular-nums">
+                {index + 1} / {total}
+              </span>
+            )}
+
+            {canAutoplay && (
+              <button
+                type="button"
+                aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
+                onClick={() => {
+                  setUserPaused((p) => !p);
+                  setTimerKey((k) => k + 1);
+                }}
+                className="ml-1 min-w-[24px] min-h-[24px] rounded-full inline-flex items-center justify-center text-[color:var(--nm-pill-glass-ink)] hover:bg-white/15 cursor-pointer border-0 bg-transparent"
+              >
+                {userPaused ? (
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                ) : (
+                  <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Caption & polite live region (only announced while paused) */}
       <div
-        className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm"
+        className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm"
         aria-live={isPaused ? "polite" : "off"}
       >
         <p className="font-medium text-[color:var(--nm-ink)]">

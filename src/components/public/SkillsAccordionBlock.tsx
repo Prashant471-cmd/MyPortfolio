@@ -85,7 +85,7 @@ export function SkillsAccordionBlock({
       enabled={revealEnabled}
       durationMs={revealDurationMs}
       style={revealStyle}
-      className="py-16 md:py-24 lg:py-28 bg-[color:var(--nm-surface-subtle)]/65"
+      className="py-16 md:py-24 lg:py-28 bg-[color:var(--nm-surface-subtle)]/65 scroll-mt-20"
     >
       <div className="page-container">
         <div className="space-y-2 mb-10 md:mb-14" data-reveal-item style={{ ["--reveal-index" as string]: 0 }}>

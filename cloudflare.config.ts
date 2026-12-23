@@ -6,6 +6,7 @@ export default defineConfig({
     name: "prashant-portfolio",
     entrypoint: "./worker/index.ts",
     compatibilityDate: "2026-12-23",
+    domains: ["prashantdeuja.com.np", "www.prashantdeuja.com.np"],
     observability: {
       enabled: true,
       traces: {

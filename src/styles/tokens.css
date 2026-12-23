@@ -8,6 +8,7 @@
 
 :root,
 html[data-theme="light"] {
+  --nm-rev: 2;
   /* Surface family (shared by page canvas & extruded components) */
   --nm-surface: #e7e4dd;
   --nm-surface-raised: #efeae2;

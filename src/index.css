@@ -4,7 +4,7 @@
    Design Tokens — Cool Minimalist System (60 / 30 / 10)
    60% Soft Off-White Canvas (#f5f5f7 / #ffffff)
    30% Deep Charcoal Ink, Cool Grey & Subtle Surface (#1d1d1f / #aaaaaa / #eaeaef)
-   10% Electric Blue Accent (#007aff UI/brand, #005bbf light text, #52a5ff dark text)
+   10% Vibrant Orange Accent (#f97316 UI/brand, #b9380c light text, #fb923c dark text)
    ========================================================================== */
 
 :root {
@@ -18,9 +18,9 @@
   --color-border: #d2d2d7;           /* Hairline dividers & pill borders */
   --color-muted: #5c5c61;            /* Accessible secondary text on light (6.11:1 on #f5f5f7, 5.54:1 on #eaeaef) */
   --color-muted-on-dark: #c4c4c8;    /* Secondary text on #1d1d1f (9.68:1) */
-  --color-accent: #007aff;           /* Electric blue brand/UI accent (3.69:1 light / 4.19:1 dark — UI & large graphics) */
-  --color-accent-text: #005bbf;      /* Accessible blue text & focus rings on light (5.94:1 on #f5f5f7, 5.39:1 on #eaeaef) */
-  --color-accent-on-dark: #52a5ff;   /* Accessible blue icons & focus rings on #1d1d1f (6.56:1) */
+  --color-accent: #f97316;           /* Vibrant orange brand/UI accent (6.00:1 on #1d1d1f — UI & large graphics) */
+  --color-accent-text: #b9380c;      /* Accessible orange text & focus rings on light (5.31:1 on #f5f5f7, 4.82:1 on #eaeaef) */
+  --color-accent-on-dark: #fb923c;   /* Accessible orange icons & focus rings on #1d1d1f (7.44:1) */
   --color-status-ok: #15803d;        /* Availability status indicator (5.02:1 on #ffffff) */
   --color-status-bg: #ecfdf5;        /* Tinted availability surface (6.77:1 with #166534) */
 
@@ -49,7 +49,7 @@
   --stroke-soft: rgba(29, 29, 31, 0.08);
   --stroke-divider: rgba(29, 29, 31, 0.09);
   --stroke-hover: rgba(29, 29, 31, 0.18);
-  --stroke-accent-soft: rgba(0, 122, 255, 0.30);
+  --stroke-accent-soft: rgba(249, 115, 22, 0.34);
   --stroke-dark-rim: rgba(255, 255, 255, 0.13);
 
   /* Elevation — soft layered ambient shadows with subtle top specular bevel */
@@ -381,16 +381,16 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-accent-text);
-  background: rgba(0, 122, 255, 0.08);
-  border: 1px dashed rgba(0, 91, 191, 0.42);
+  background: rgba(249, 115, 22, 0.10);
+  border: 1px dashed rgba(185, 56, 12, 0.42);
   border-radius: var(--radius-sm);
   padding: 2px 8px;
 }
 
 .on-dark .placeholder-note {
-  color: #93c5ff;
-  background: rgba(0, 122, 255, 0.16);
-  border-color: rgba(82, 165, 255, 0.55);
+  color: #fdba74;
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(251, 146, 60, 0.55);
 }
 
 /* Strict reduced-motion compliance */

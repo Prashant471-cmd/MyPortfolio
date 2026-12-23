@@ -113,7 +113,7 @@ export default function AdminAuditPage() {
                   {row.actorEmail || "system"}
                 </td>
                 <td className="py-3 pr-4">
-                  <span className="nm-chip px-2.5 py-0.5 text-xs font-mono font-semibold text-[#005bbf]">
+                  <span className="nm-chip px-2.5 py-0.5 text-xs font-mono font-semibold text-[#b9380c]">
                     {row.action}
                   </span>
                 </td>

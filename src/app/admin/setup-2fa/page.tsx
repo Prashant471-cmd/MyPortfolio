@@ -51,7 +51,7 @@ export default function Setup2faPage() {
       <div className="nm-card-elevated w-full max-w-lg p-7 md:p-9 space-y-6">
         <div className="space-y-2 text-center">
           <div className="mx-auto nm-card h-14 w-14 flex items-center justify-center">
-            <ShieldCheck className="h-6 w-6 text-[#005bbf]" />
+            <ShieldCheck className="h-6 w-6 text-[#b9380c]" />
           </div>
           <h1 className="font-[family-name:var(--font-display)] text-2xl font-black">
             {backupCodes ? "Save Your Backup Codes" : "Enable Mandatory 2FA"}

@@ -87,7 +87,7 @@ export default function AdminSecurityPage() {
       <div className="nm-card p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="nm-card h-11 w-11 flex items-center justify-center shrink-0">
-            <ShieldCheck className="h-5 w-5 text-[#005bbf]" />
+            <ShieldCheck className="h-5 w-5 text-[#b9380c]" />
           </div>
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">

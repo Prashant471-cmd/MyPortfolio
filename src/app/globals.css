@@ -14,9 +14,9 @@
   --color-border: #d2d2d7;
   --color-muted: #5c5c61;
   --color-muted-on-dark: #c4c4c8;
-  --color-accent: #007aff;
-  --color-accent-text: #005bbf;
-  --color-accent-on-dark: #52a5ff;
+  --color-accent: #f97316;
+  --color-accent-text: #b9380c;
+  --color-accent-on-dark: #fb923c;
   --color-status-ok: #15803d;
   --color-status-bg: #ecfdf5;
 
@@ -41,7 +41,7 @@
   --stroke-soft: rgba(29, 29, 31, 0.08);
   --stroke-divider: rgba(29, 29, 31, 0.09);
   --stroke-hover: rgba(29, 29, 31, 0.18);
-  --stroke-accent-soft: rgba(0, 122, 255, 0.3);
+  --stroke-accent-soft: rgba(249, 115, 22, 0.34);
 
   --shadow-xs: 0 1px 2px rgba(29, 29, 31, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --shadow-sm: 0 1px 2px rgba(29, 29, 31, 0.04), 0 6px 18px rgba(29, 29, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -175,8 +175,8 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-accent-text);
-  background: rgba(0, 122, 255, 0.08);
-  border: 1px dashed rgba(0, 91, 191, 0.42);
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px dashed rgba(185, 56, 12, 0.42);
   border-radius: var(--radius-sm);
   padding: 2px 8px;
 }
@@ -242,7 +242,7 @@
   /* ========================================================================
      ADMIN PANEL — Sculpted Soft-UI / Neumorphic System (WCAG 2.2 AA tuned)
      Scoped strictly to .admin-shell so public site stays untouched.
-     Matches user's "polymorphism" reference using #F5F5F7 / #1D1D1F / #007AFF.
+     Matches user's "polymorphism" reference using #F5F5F7 / #1D1D1F / #F97316.
      ======================================================================== */
   .admin-shell {
     --nm-bg: #efeff2;
@@ -250,7 +250,7 @@
     --nm-shadow-light: rgba(255, 255, 255, 0.92);
     --nm-shadow-dark: rgba(29, 29, 31, 0.12);
     --nm-stroke: rgba(29, 29, 31, 0.065);
-    --nm-focus: 0 0 0 3px rgba(0, 122, 255, 0.28), 0 0 14px rgba(0, 122, 255, 0.18);
+    --nm-focus: 0 0 0 3px rgba(249, 115, 22, 0.30), 0 0 14px rgba(249, 115, 22, 0.20);
     background-color: var(--nm-bg);
     color: #1d1d1f;
     min-height: 100vh;
@@ -289,7 +289,7 @@
   .nm-inset:focus,
   .nm-inset:focus-within {
     outline: none;
-    border-color: rgba(0, 91, 191, 0.55);
+    border-color: rgba(185, 56, 12, 0.55);
     box-shadow:
       inset 3px 3px 7px rgba(29, 29, 31, 0.09),
       inset -3px -3px 7px rgba(255, 255, 255, 0.95),
@@ -328,25 +328,25 @@
     background: #e5e5ea;
   }
 
-  /* Sculpted primary accent pill (WCAG AA contrast: white on #005bbf = 7.12:1!) */
+  /* Sculpted primary accent pill (WCAG AA contrast: #1d1d1f on #f97316 = 6.00:1!) */
   .nm-btn-primary {
-    background: linear-gradient(145deg, #007aff, #005bbf);
-    border: 1px solid rgba(0, 91, 191, 0.65);
+    background: linear-gradient(145deg, #fa832e, #f97316);
+    border: 1px solid rgba(185, 56, 12, 0.48);
     border-radius: 9999px;
-    color: #ffffff;
+    color: #1d1d1f;
     font-weight: 600;
     box-shadow:
-      5px 6px 16px rgba(0, 122, 255, 0.30),
+      5px 6px 16px rgba(249, 115, 22, 0.30),
       -4px -4px 12px rgba(255, 255, 255, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
     transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out), filter 160ms var(--ease-out);
   }
   .nm-btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
     box-shadow:
-      6px 8px 22px rgba(0, 122, 255, 0.38),
+      6px 8px 22px rgba(249, 115, 22, 0.38),
       -5px -5px 14px rgba(255, 255, 255, 0.92),
-      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
   }
   .nm-btn-primary:active:not(:disabled) {
     transform: translateY(0);
@@ -373,11 +373,11 @@
   }
 
   .nm-tab[data-active="true"] {
-    background: linear-gradient(145deg, #007aff, #005bbf);
-    color: #ffffff;
+    background: linear-gradient(145deg, #fa832e, #f97316);
+    color: #1d1d1f;
     box-shadow:
-      3px 4px 10px rgba(0, 122, 255, 0.28),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      3px 4px 10px rgba(249, 115, 22, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
   /* Soft-UI semantic alert bars */
@@ -408,9 +408,9 @@
     box-shadow: 3px 3px 7px rgba(29, 29, 31, 0.08), -3px -3px 7px rgba(255, 255, 255, 0.9);
   }
   .nm-chip[data-selected="true"] {
-    background: linear-gradient(145deg, #007aff, #005bbf);
-    color: #ffffff;
-    border-color: rgba(0, 91, 191, 0.5);
+    background: linear-gradient(145deg, #fa832e, #f97316);
+    color: #1d1d1f;
+    border-color: rgba(185, 56, 12, 0.45);
   }
 }
 

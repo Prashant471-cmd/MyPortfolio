@@ -66,9 +66,9 @@ export default function AdminLoginPage() {
         <div className="space-y-2 text-center">
           <div className="mx-auto nm-card h-14 w-14 flex items-center justify-center">
             {step === "password" ? (
-              <Lock className="h-6 w-6 text-[#005bbf]" aria-hidden="true" />
+              <Lock className="h-6 w-6 text-[#b9380c]" aria-hidden="true" />
             ) : (
-              <ShieldCheck className="h-6 w-6 text-[#005bbf]" aria-hidden="true" />
+              <ShieldCheck className="h-6 w-6 text-[#b9380c]" aria-hidden="true" />
             )}
           </div>
           <h1 className="font-[family-name:var(--font-display)] text-2xl font-black tracking-[-0.03em] text-[#1d1d1f]">
@@ -129,7 +129,7 @@ export default function AdminLoginPage() {
             <div className="text-center pt-1">
               <Link
                 href="/admin/forgot-password"
-                className="text-xs font-semibold text-[#005bbf] hover:underline"
+                className="text-xs font-semibold text-[#b9380c] hover:underline"
               >
                 Forgot your password?
               </Link>

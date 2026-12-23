@@ -59,7 +59,7 @@ function ResetForm() {
         </button>
       </form>
       <div className="text-center">
-        <Link href="/admin/login" className="text-xs font-semibold text-[#005bbf] hover:underline">
+        <Link href="/admin/login" className="text-xs font-semibold text-[#b9380c] hover:underline">
           Back to login
         </Link>
       </div>

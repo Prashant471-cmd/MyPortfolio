@@ -110,7 +110,7 @@ export function AdminShell({
       <div className="flex items-center justify-between">
         <Link href="/admin" className="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-xl font-black tracking-[-0.04em]">
           <span>PD</span>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#007aff]" aria-hidden="true" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#f97316]" aria-hidden="true" />
           <span className="ml-1 text-xs font-semibold text-[#5c5c61] font-[family-name:var(--font-sans)]">
             Studio
           </span>
@@ -156,7 +156,7 @@ export function AdminShell({
         <div className="space-y-0.5 min-w-0">
           <p className="text-sm font-bold text-[#1d1d1f] truncate">{user.name}</p>
           <p className="text-xs text-[#5c5c61] truncate">{user.email}</p>
-          <span className="inline-block mt-1 nm-chip px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#005bbf]">
+          <span className="inline-block mt-1 nm-chip px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#b9380c]">
             {user.role}
           </span>
         </div>

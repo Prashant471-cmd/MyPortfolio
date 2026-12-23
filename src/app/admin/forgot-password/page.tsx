@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
       <div className="nm-card-elevated w-full max-w-md p-8 space-y-6">
         <div className="text-center space-y-2">
           <div className="mx-auto nm-card h-12 w-12 flex items-center justify-center">
-            <Mail className="h-5 w-5 text-[#005bbf]" />
+            <Mail className="h-5 w-5 text-[#b9380c]" />
           </div>
           <h1 className="font-[family-name:var(--font-display)] text-2xl font-black">
             Reset Password
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
         </form>
 
         <div className="text-center">
-          <Link href="/admin/login" className="text-xs font-semibold text-[#005bbf] hover:underline">
+          <Link href="/admin/login" className="text-xs font-semibold text-[#b9380c] hover:underline">
             Back to login
           </Link>
         </div>

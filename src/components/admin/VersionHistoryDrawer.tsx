@@ -70,7 +70,7 @@ export function VersionHistoryDrawer({
       <div className="nm-card-elevated w-full max-w-md h-full rounded-r-none p-6 flex flex-col gap-5 overflow-y-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-[#005bbf]" />
+            <History className="h-5 w-5 text-[#b9380c]" />
             <h2 className="font-[family-name:var(--font-display)] text-xl font-bold">
               Version History
             </h2>
@@ -96,7 +96,7 @@ export function VersionHistoryDrawer({
             {rows.map((rev) => (
               <li key={rev.id} className="nm-card p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="nm-chip px-2.5 py-0.5 text-xs font-bold text-[#005bbf]">
+                  <span className="nm-chip px-2.5 py-0.5 text-xs font-bold text-[#b9380c]">
                     v{rev.versionNumber}
                   </span>
                   <span className="text-xs text-[#5c5c61] tabular-nums">

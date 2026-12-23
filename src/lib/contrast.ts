@@ -48,9 +48,9 @@ export function evaluateThemeContrast(
     ["muted-canvas", "Muted text on canvas", "--color-muted", "--color-canvas"],
     ["muted-subtle", "Muted text on subtle band", "--color-muted", "--color-surface-subtle"],
     ["muted-dark", "Muted text on dark slab", "--color-muted-on-dark", "--color-ink"],
-    ["accent-light", "Blue link text on canvas", "--color-accent-text", "--color-canvas"],
-    ["accent-subtle", "Blue link text on subtle band", "--color-accent-text", "--color-surface-subtle"],
-    ["accent-dark", "Blue accent icon/text on dark", "--color-accent-on-dark", "--color-ink"],
+    ["accent-light", "Accent link text on canvas", "--color-accent-text", "--color-canvas"],
+    ["accent-subtle", "Accent link text on subtle band", "--color-accent-text", "--color-surface-subtle"],
+    ["accent-dark", "Accent icon/text on dark", "--color-accent-on-dark", "--color-ink"],
   ];
 
   return pairs.map(([id, label, fgKey, bgKey]) => {

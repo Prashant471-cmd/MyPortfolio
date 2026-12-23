@@ -96,7 +96,7 @@ export default function AdminInboxPage() {
                     {m.name} &lt;{m.email}&gt; · {new Date(m.createdAt).toLocaleString()}
                   </p>
                 </div>
-                <span className="nm-chip px-3 py-1 text-xs font-bold uppercase text-[#005bbf]">
+                <span className="nm-chip px-3 py-1 text-xs font-bold uppercase text-[#b9380c]">
                   {m.status}
                 </span>
               </div>

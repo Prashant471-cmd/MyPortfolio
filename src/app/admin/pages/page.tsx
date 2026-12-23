@@ -188,7 +188,7 @@ function SortableBlockCard({
       ref={setNodeRef}
       style={style}
       className={`nm-card p-3 flex items-center gap-2 transition-all ${
-        selected ? "ring-2 ring-[#007aff]/60" : ""
+        selected ? "ring-2 ring-[#f97316]/60" : ""
       } ${!block.visible ? "opacity-60" : ""}`}
     >
       <button

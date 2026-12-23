@@ -59,7 +59,7 @@ export default function AdminDashboardPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-[#5c5c61]">
                   {card.label}
                 </span>
-                <Icon className="h-4 w-4 text-[#005bbf]" aria-hidden="true" />
+                <Icon className="h-4 w-4 text-[#b9380c]" aria-hidden="true" />
               </div>
               <p className="font-[family-name:var(--font-display)] text-3xl font-black tabular-nums text-[#1d1d1f]">
                 {card.value}
@@ -78,20 +78,20 @@ export default function AdminDashboardPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link href="/admin/pages" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <FileText className="h-4 w-4 text-[#005bbf]" />
+              <FileText className="h-4 w-4 text-[#b9380c]" />
               Page Builder
             </Link>
             <Link href="/admin/case-studies" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <Briefcase className="h-4 w-4 text-[#005bbf]" />
+              <Briefcase className="h-4 w-4 text-[#b9380c]" />
               Case Studies
             </Link>
             <Link href="/admin/media" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <ImageIcon className="h-4 w-4 text-[#005bbf]" />
+              <ImageIcon className="h-4 w-4 text-[#b9380c]" />
               Upload Media
             </Link>
             {data?.user.role === "owner" && (
               <Link href="/admin/theme" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-                <Palette className="h-4 w-4 text-[#005bbf]" />
+                <Palette className="h-4 w-4 text-[#b9380c]" />
                 Theme Tokens
               </Link>
             )}
@@ -128,7 +128,7 @@ export default function AdminDashboardPage() {
           <ul className="space-y-2 list-none p-0 m-0">
             {(data?.recentPages ?? []).map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-2 text-sm border-b border-black/5 pb-2">
-                <Link href="/admin/pages" className="font-semibold text-[#1d1d1f] hover:text-[#005bbf]">
+                <Link href="/admin/pages" className="font-semibold text-[#1d1d1f] hover:text-[#b9380c]">
                   {p.title} <span className="text-xs font-normal text-[#5c5c61]">{p.slug}</span>
                 </Link>
                 <span className="nm-chip px-2.5 py-0.5 text-xs font-bold capitalize">
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
           <ul className="space-y-2 list-none p-0 m-0">
             {(data?.recentCaseStudies ?? []).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2 text-sm border-b border-black/5 pb-2">
-                <Link href="/admin/case-studies" className="font-semibold text-[#1d1d1f] hover:text-[#005bbf]">
+                <Link href="/admin/case-studies" className="font-semibold text-[#1d1d1f] hover:text-[#b9380c]">
                   {c.title}
                 </Link>
                 <span className="nm-chip px-2.5 py-0.5 text-xs font-bold capitalize">

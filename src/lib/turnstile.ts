@@ -1,8 +1,10 @@
+import { getStringEnv } from "./cf-env";
+
 export async function verifyTurnstileToken(
   token: string | undefined,
   remoteIp?: string
 ): Promise<{ ok: boolean; error?: string }> {
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  const secret = getStringEnv("TURNSTILE_SECRET_KEY");
   if (!secret) {
     // Turnstile not configured yet — honeypot + DB rate limit still protect the form
     return { ok: true };

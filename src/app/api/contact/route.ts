@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { contactMessages } from "@/db/schema";
 import { getClientIp } from "@/lib/auth";
+import { getStringEnv } from "@/lib/cf-env";
 import { hashIp } from "@/lib/crypto";
 import { sendEmail } from "@/lib/email";
 import { handleApiError } from "@/lib/http";
@@ -50,11 +51,12 @@ export async function POST(request: Request) {
         body: cleanBody,
         status: "unread",
         spamScore: 0,
-        ipHash: hashIp(ip),
+        ipHash: await hashIp(ip),
+        createdAt: new Date(),
       })
       .returning({ id: contactMessages.id });
 
-    const notifyTo = process.env.CONTACT_NOTIFY_TO?.trim() || "deujaprashant21@gmail.com";
+    const notifyTo = getStringEnv("CONTACT_NOTIFY_TO") || "deujaprashant21@gmail.com";
     await sendEmail({
       to: notifyTo,
       subject: `[Portfolio] New message from ${cleanName}${cleanSubject ? ` — ${cleanSubject}` : ""}`,

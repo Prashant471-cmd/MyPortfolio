@@ -34,9 +34,9 @@ export async function PATCH(
 ) {
   try {
     const session = await requireAdminSession({ request, action: "pages:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { id } = await context.params;
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
     const mode = body.mode === "publish" ? "publish" : body.mode === "schedule" ? "schedule" : "draft";
     const parsed = pageInputSchema.parse(body);
 
@@ -147,7 +147,7 @@ export async function DELETE(
 ) {
   try {
     const session = await requireAdminSession({ request, action: "pages:delete" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { id } = await context.params;
     const db = await getDb();
 

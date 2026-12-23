@@ -80,7 +80,7 @@ export default function AdminSecurityPage() {
   return (
     <AdminShell
       title="Security & 2FA"
-      subtitle="Session revocation, Argon2id + TOTP enforcement, and role management"
+      subtitle="Session revocation, PBKDF2-SHA256 + TOTP enforcement, and role management"
     >
       {toast && <ToastBanner tone={toast.tone} message={toast.msg} onDismiss={() => setToast(null)} />}
 
@@ -94,7 +94,7 @@ export default function AdminSecurityPage() {
               Active Sessions &amp; 2FA
             </h2>
             <p className="text-sm text-[#5c5c61]">
-              Argon2id password hashing, mandatory RFC 6238 TOTP 2FA, HttpOnly SameSite=Lax cookies, and 12h idle / 7d absolute session expiry are enforced on every request.
+              PBKDF2-SHA256 password hashing (100,000 rounds via Web Crypto), mandatory RFC 6238 TOTP 2FA, HttpOnly SameSite=Lax cookies, and 12h idle / 7d absolute session expiry are enforced on every request.
             </p>
           </div>
         </div>

@@ -36,33 +36,31 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "navigation:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = navPayloadSchema.parse(await request.json());
     const db = await getDb();
 
-    await db.transaction(async (tx) => {
-      await tx.delete(navigationItems);
-      if (parsed.navigationItems.length > 0) {
-        await tx.insert(navigationItems).values(
-          parsed.navigationItems.map((n, i) => ({
-            ...n,
-            showCountFrom: n.showCountFrom ?? null,
-            sortOrder: i,
-          }))
-        );
-      }
+    const navOps = parsed.navigationItems.map((n, i) =>
+      db.insert(navigationItems).values({
+        ...n,
+        showCountFrom: n.showCountFrom ?? null,
+        sortOrder: i,
+      })
+    );
+    const socialOps = parsed.socialLinks.map((s, i) =>
+      db.insert(socialLinks).values({
+        ...s,
+        sortOrder: i,
+      })
+    );
 
-      await tx.delete(socialLinks);
-      if (parsed.socialLinks.length > 0) {
-        await tx.insert(socialLinks).values(
-          parsed.socialLinks.map((s, i) => ({
-            ...s,
-            sortOrder: i,
-          }))
-        );
-      }
-    });
+    await db.batch([
+      db.delete(navigationItems),
+      ...navOps,
+      db.delete(socialLinks),
+      ...socialOps,
+    ]);
 
     await recordAuditEvent({
       actorUserId: session.userId,

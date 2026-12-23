@@ -1,62 +1,74 @@
-# Deployment Guide & Environment Variables
+# Deployment Guide & Environment Variables (Cloudflare Workers + vinext)
 
-> **Hosting reminder:** GitHub Pages is static-only and **cannot** run this admin panel. Move `prashantdeuja.com.np` DNS to **Vercel** (recommended $0/mo personal tier) or a **single VPS running Docker Compose + Caddy**.
+> **Live hosting architecture:** Prashant Deuja's portfolio + Soft-UI Admin Panel runs natively inside Cloudflare Workers using **vinext** (`@cloudflare/vite-plugin@2`, `cf` CLI), **Cloudflare D1** (`portfolio-db`), **Workers KV** (`VINEXT_KV_CACHE` for ISR/data cache + `MEDIA_KV` for uploaded images), and a **15-minute Workers Cron Trigger** (`worker/index.ts`).  
+> **Zero external signup or payment card required** — everything runs on the Cloudflare Workers Free plan.
 
-## Option A — Vercel + Neon Postgres + Cloudflare R2 ($0/mo Personal)
+## Provisioned Cloudflare Resources
+| Resource | Name / ID | Purpose |
+| :--- | :--- | :--- |
+| **Worker** | `prashant-portfolio` | SSR + RSC public site, `/admin/*` Studio, `/api/*`, `scheduled()` cron |
+| **D1 Database** | `portfolio-db` (`4f8f4ddf-0e6e-431f-bba0-a0a1fd0b4b79`) | All 17 CMS, auth, session, audit, media-usage, and inbox tables |
+| **KV (`VINEXT_KV_CACHE`)** | `portfolio-vinext-cache` (`d5ff47e2a4af47dba12c50be4ee5aa12`) | `vinext` data cache supporting `unstable_cache` & `revalidateTag` |
+| **KV (`MEDIA_KV`)** | `portfolio-media` (`7b2905a562314c1dad9879cf5c3ed101`) | Uploaded admin media (client-side WebP compressed, served at `/api/media/*`) |
+| **Cron Trigger** | `*/15 * * * *` | Publishes due `scheduled` pages and case studies |
 
-1. **Create Neon Postgres database** (PostgreSQL 16/17, free 1 GB tier). Copy the pooled connection string (`DATABASE_URL`).
-2. **Create Cloudflare R2 bucket** (free 10 GB, zero egress):
-   - Bucket name: `portfolio-media`
-   - Connect custom domain `media.prashantdeuja.com.np` (public read).
-   - Create an R2 API token with **Object Read & Write** scoped to `portfolio-media` only.
-3. **Create Resend API key** (optional for email alerts & password resets) and verify your sender domain (`prashantdeuja.com.np`).
-4. **Create Cloudflare Turnstile widget** (optional; honeypot + DB rate limit stay active even without keys).
-5. **Deploy to Vercel:**
-   - Import this GitHub repo (`feat/admin-panel` merged into `main`/`master`).
-   - Add every environment variable from the table below in **Vercel Project Settings → Environment Variables**.
-   - Run database migration and seed **once** from a secure local terminal pointing at your production `DATABASE_URL`:
-     ```bash
-     npm run db:migrate
-     npm run db:seed
-     ```
-   - Immediately **unset `OWNER_PASSWORD`** from your local shell after seeding, log in at `https://prashantdeuja.com.np/admin/login`, and complete **mandatory 2FA setup**.
-6. **Point DNS (`prashantdeuja.com.np`):**
-   - Replace the old GitHub Pages `A`/`CNAME` records with Vercel's records (`A @ → 76.76.21.21`, `CNAME www → cname.vercel-dns.com`, `CNAME media → R2 custom domain`).
-   - Disable the old `.github/workflows/deploy.yml` GitHub Pages deploy once cut over.
-7. **Enable scheduled publishing & daily backups:**
-   - Add GitHub Actions secrets: `SITE_URL`, `CRON_SECRET`, `DATABASE_URL`, `BACKUP_BUCKET_*`.
-   - Workflows `.github/workflows/scheduled-publish.yml` (every 15 min) and `.github/workflows/backup-db.yml` (daily encrypted `pg_dump`) run automatically.
+*(Optional later upgrade: if you enable Cloudflare R2 in the Dashboard, media uploads can be moved from `MEDIA_KV` to R2 and caching can move to `response-store`.)*
 
-## Option B — Single VPS (Docker Compose + Caddy)
+## Deployment Steps
+1. **Apply D1 schema & content seed (idempotent — safe to re-run):**
+   - Schema: [drizzle/d1/0001_init.sql](file:///c:/Users/Acer/Desktop/PrashantProtfolio/drizzle/d1/0001_init.sql)
+   - Seed: [drizzle/d1/seed.sql](file:///c:/Users/Acer/Desktop/PrashantProtfolio/drizzle/d1/seed.sql) (generated via `npm run db:generate-d1-seed`)
+2. **Create Worker secrets** (3 distinct 32+ byte random values; never commit them):
+   ```bash
+   npx wrangler secret put BETTER_AUTH_SECRET --name prashant-portfolio
+   npx wrangler secret put PREVIEW_SECRET --name prashant-portfolio
+   npx wrangler secret put CRON_SECRET --name prashant-portfolio
+   # Optional:
+   npx wrangler secret put RESEND_API_KEY --name prashant-portfolio
+   npx wrangler secret put TURNSTILE_SECRET_KEY --name prashant-portfolio
+   ```
+   *(Or pass `--secrets-file <path>` to `npx cf deploy` — see `cf-cli` docs.)*
+3. **Create your owner account securely (never commit password):**
+   ```powershell
+   $env:OWNER_EMAIL="deujaprashant21@gmail.com"
+   $env:OWNER_NAME="Prashant Deuja"
+   $env:OWNER_PASSWORD="<strong-12+-char-password>"
+   npm run db:create-owner
+   Remove-Item Env:OWNER_PASSWORD
+   ```
+   Apply the generated `.local-data/create-owner.sql` in **Cloudflare Dashboard → D1 → `portfolio-db` → Console** (or `npx cf d1 raw`), then delete `.local-data/create-owner.sql`.
+4. **Build & deploy:**
+   ```bash
+   npm run deploy:vinext
+   ```
+5. **Verify on `*.workers.dev` before DNS cutover:**
+   - `/` returns `HTTP 200` with portfolio content
+   - `/work/attendance-system` returns `HTTP 200`
+   - `/admin/login` returns `HTTP 200` with `X-Robots-Tag: noindex, nofollow, noarchive`
+   - `/api/admin/pages` returns `HTTP 401`
+   - Log in at `/admin/login` and complete **mandatory TOTP 2FA enrollment**
+6. **Custom domain cutover (`prashantdeuja.com.np`):**
+   - Attach `www.prashantdeuja.com.np` and `prashantdeuja.com.np` as **Workers Custom Domains** (replaces ONLY the 4 GitHub Pages `A` records on `www` and apex `CNAME`).
+   - **DO NOT touch** Vercel subdomains (`attendancesystem`, `melo`, `skillswap`) or email TXT records (`_dmarc`, `*._domainkey`).
+   - Disable the legacy GitHub Pages workflow (`.github/workflows/deploy.yml`) after cutover succeeds.
 
-Run `docker compose up -d --build` behind Caddy (automatic Let's Encrypt HTTPS). See `Dockerfile` and `docker-compose.yml` in the repo root.
-
-## Environment Variables Reference
-
-| Variable | Required | Purpose |
-| :--- | :---: | :--- |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Canonical origin (`https://prashantdeuja.com.np`) |
-| `NODE_ENV` | Yes | `production` (enables `Secure` cookies, HSTS, strict CSP) |
-| `DATABASE_URL` | Yes | PostgreSQL URL (`pglite://.local-data/pg` for zero-config local dev) |
-| `BETTER_AUTH_SECRET` | Yes | 32+ random bytes (`openssl rand -base64 32`) — signs & encrypts TOTP secrets |
-| `PREVIEW_SECRET` | Yes | Distinct 32+ random bytes for 5-min draft preview tokens |
-| `CRON_SECRET` | Yes | Distinct 32+ random bytes protecting `POST /api/cron/publish` |
-| `OWNER_EMAIL` | Seed only | Initial owner email for `npm run db:seed` |
-| `OWNER_NAME` | Seed only | Initial owner display name |
-| `OWNER_PASSWORD` | Seed only | Strong 12+ char password (remove after seeding!) |
-| `R2_ACCOUNT_ID` | Prod | Cloudflare account ID |
-| `R2_ACCESS_KEY_ID` | Prod | R2 scoped access key |
-| `R2_SECRET_ACCESS_KEY` | Prod | R2 scoped secret key |
-| `R2_BUCKET` | Prod | R2 bucket name (`portfolio-media`) |
-| `R2_PUBLIC_URL` | Prod | Public CDN origin (`https://media.prashantdeuja.com.np`) |
-| `RESEND_API_KEY` | Optional | Resend API key for contact alerts & password resets |
-| `EMAIL_FROM` | Optional | Verified sender address |
-| `CONTACT_NOTIFY_TO` | Optional | Inbox email receiving contact alerts |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile site key |
-| `TURNSTILE_SECRET_KEY` | Optional | Cloudflare Turnstile server secret |
-| `NEXT_PUBLIC_ANALYTICS_ID` | Optional | Analytics measurement ID / domain |
+## Environment Variables & Secrets Reference
+| Name | Kind | Required | Purpose |
+| :--- | :--- | :---: | :--- |
+| `DB` | D1 Binding | Yes | `portfolio-db` SQLite database |
+| `VINEXT_KV_CACHE` | KV Binding | Yes | `vinext` KV data cache |
+| `MEDIA_KV` | KV Binding | Yes | Uploaded admin images |
+| `ASSETS` | Assets Binding | Yes | Static assets (`public/media/*`, `_next/static/*`) |
+| `NEXT_PUBLIC_SITE_URL` | Text var | Yes | `https://prashantdeuja.com.np` (enables HSTS, `Secure` cookies, `upgrade-insecure-requests`) |
+| `EMAIL_FROM` | Text var | Optional | Verified sender address |
+| `CONTACT_NOTIFY_TO` | Text var | Optional | Contact alert recipient |
+| `BETTER_AUTH_SECRET` | Secret | Yes | 32+ bytes — AES-256-GCM TOTP encryption & IP hashing |
+| `PREVIEW_SECRET` | Secret | Yes | 32+ bytes — HMAC-SHA256 5-min draft preview tokens |
+| `CRON_SECRET` | Secret | Yes | 32+ bytes — Bearer secret for `POST /api/cron/publish` |
+| `RESEND_API_KEY` | Secret | Optional | Contact alerts & password reset emails |
+| `TURNSTILE_SECRET_KEY` | Secret | Optional | Cloudflare Turnstile server verification |
 
 ## Rollback & Restore Procedure
-- **Schema rollback:** `npm run db:rollback` executes [0001_init_down.sql](file:///c:/Users/Acer/Desktop/PrashantProtfolio/drizzle/rollbacks/0001_init_down.sql). Always take a backup first!
-- **Content restore:** Upload your exported JSON backup under `/admin/audit` → **Import JSON**.
-- **PostgreSQL restore:** Decrypt the daily `pg_dump` file and run `psql "$TARGET_DATABASE_URL" < backup.sql`.
+- **Schema rollback:** [drizzle/d1/rollbacks/0001_init_down.sql](file:///c:/Users/Acer/Desktop/PrashantProtfolio/drizzle/d1/rollbacks/0001_init_down.sql) (export a JSON backup first!).
+- **Content restore:** `/admin/audit` → **Import JSON** (validated via `backupPayloadSchema`, applied atomically via `db.batch()`).
+- **Worker rollback:** `npx cf workers versions list` / Cloudflare Dashboard → Workers → Deployments → Rollback (note: D1 data is separate from Worker code versions).

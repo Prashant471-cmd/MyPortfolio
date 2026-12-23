@@ -1,18 +1,20 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { mediaAssets, mediaUsages } from "@/db/schema";
+import { getStringEnv } from "./cf-env";
 
 const URL_FIELD_RE = /(url|src|image)$/i;
 
 /** Recursively collects string URLs pointing to media assets inside arbitrary block JSON */
 export function extractReferencedUrls(value: unknown, out = new Set<string>()): Set<string> {
   if (!value) return out;
+  const r2PublicUrl = getStringEnv("R2_PUBLIC_URL");
   if (typeof value === "string") {
     if (
       value.startsWith("/media/") ||
       value.startsWith("/api/media/") ||
       value.includes(".r2.cloudflarestorage.com/") ||
-      (process.env.R2_PUBLIC_URL && value.startsWith(process.env.R2_PUBLIC_URL))
+      (r2PublicUrl && value.startsWith(r2PublicUrl))
     ) {
       out.add(value);
     }

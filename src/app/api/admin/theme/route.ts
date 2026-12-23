@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "theme:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = themeTokensSchema.parse(await request.json());
     const sanitized = sanitizeScopedCss(parsed.customCssRaw);

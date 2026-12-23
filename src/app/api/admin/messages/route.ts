@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "messages:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const parsed = patchSchema.parse(await request.json());
     const db = await getDb();
 
@@ -53,7 +53,7 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "messages:delete" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id") ?? "";
     z.string().uuid().parse(id);

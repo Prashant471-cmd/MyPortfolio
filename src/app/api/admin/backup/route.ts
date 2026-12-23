@@ -117,7 +117,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "backups:import" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = backupPayloadSchema.parse(await request.json());
     const cssResult = sanitizeScopedCss(parsed.themeTokens.customCssRaw);
@@ -128,16 +128,87 @@ export async function POST(request: Request) {
     const db = await getDb();
     const now = new Date();
 
-    await db.transaction(async (tx) => {
-      await tx
+    const navInserts = parsed.navigationItems.map((n, i) =>
+      db.insert(navigationItems).values({
+        ...n,
+        showCountFrom: n.showCountFrom ?? null,
+        sortOrder: i,
+      })
+    );
+    const socialInserts = parsed.socialLinks.map((s, i) =>
+      db.insert(socialLinks).values({
+        ...s,
+        sortOrder: i,
+      })
+    );
+    const redirectInserts = parsed.redirects.map((r) =>
+      db.insert(redirects).values(r)
+    );
+    const pageInserts = parsed.pages.map((p) => {
+      const clean = sanitizePageBlocks(p.blocks);
+      return db.insert(pages).values({
+        slug: p.slug,
+        title: p.title,
+        status: p.status,
+        publishedAt: p.status === "published" ? now : null,
+        scheduledFor: p.scheduledFor ? new Date(p.scheduledFor) : null,
+        draftBlocksJson: clean,
+        publishedBlocksJson: p.status === "published" ? clean : [],
+        seoTitle: p.seoTitle,
+        seoDescription: p.seoDescription,
+        seoOgImageUrl: p.seoOgImageUrl,
+        seoCanonical: p.seoCanonical,
+        seoNoindex: p.seoNoindex,
+        isHome: p.isHome,
+        updatedBy: session.userId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    const csInserts = parsed.caseStudies.map((c) => {
+      const clean = sanitizeCaseStudyBlocks(c.blocks);
+      return db.insert(caseStudies).values({
+        slug: c.slug,
+        title: c.title,
+        subtitle: c.subtitle,
+        year: c.year,
+        role: c.role,
+        timeline: c.timeline,
+        toolsJson: c.tools,
+        cardLayout: c.cardLayout,
+        cardImagesJson: c.cardImages,
+        overview: c.overview,
+        outcomeSummary: c.outcomeSummary,
+        outcomeIsPlaceholder: c.outcomeIsPlaceholder,
+        liveUrl: c.liveUrl ?? null,
+        repoUrl: c.repoUrl ?? null,
+        figmaUrl: c.figmaUrl ?? null,
+        status: c.status,
+        publishedAt: c.status === "published" ? now : null,
+        scheduledFor: c.scheduledFor ? new Date(c.scheduledFor) : null,
+        sortOrder: c.sortOrder,
+        featured: c.featured,
+        draftBlocksJson: clean,
+        publishedBlocksJson: c.status === "published" ? clean : [],
+        seoTitle: c.seoTitle,
+        seoDescription: c.seoDescription,
+        seoOgImageUrl: c.seoOgImageUrl,
+        seoCanonical: c.seoCanonical,
+        updatedBy: session.userId,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+
+    await db.batch([
+      db
         .insert(siteSettings)
         .values({ id: 1, ...parsed.siteSettings, updatedAt: now })
         .onConflictDoUpdate({
           target: siteSettings.id,
           set: { ...parsed.siteSettings, updatedAt: now },
-        });
-
-      await tx
+        }),
+      db
         .insert(themeTokens)
         .values({
           id: 1,
@@ -166,88 +237,18 @@ export async function POST(request: Request) {
             customCssSanitized: cssResult.css,
             updatedAt: now,
           },
-        });
-
-      await tx.delete(navigationItems);
-      if (parsed.navigationItems.length > 0) {
-        await tx.insert(navigationItems).values(
-          parsed.navigationItems.map((n, i) => ({
-            ...n,
-            showCountFrom: n.showCountFrom ?? null,
-            sortOrder: i,
-          }))
-        );
-      }
-
-      await tx.delete(socialLinks);
-      if (parsed.socialLinks.length > 0) {
-        await tx.insert(socialLinks).values(
-          parsed.socialLinks.map((s, i) => ({ ...s, sortOrder: i }))
-        );
-      }
-
-      await tx.delete(redirects);
-      if (parsed.redirects.length > 0) {
-        await tx.insert(redirects).values(parsed.redirects);
-      }
-
-      await tx.delete(pages);
-      for (const p of parsed.pages) {
-        const clean = sanitizePageBlocks(p.blocks);
-        await tx.insert(pages).values({
-          slug: p.slug,
-          title: p.title,
-          status: p.status,
-          publishedAt: p.status === "published" ? now : null,
-          scheduledFor: p.scheduledFor ? new Date(p.scheduledFor) : null,
-          draftBlocksJson: clean,
-          publishedBlocksJson: p.status === "published" ? clean : [],
-          seoTitle: p.seoTitle,
-          seoDescription: p.seoDescription,
-          seoOgImageUrl: p.seoOgImageUrl,
-          seoCanonical: p.seoCanonical,
-          seoNoindex: p.seoNoindex,
-          isHome: p.isHome,
-          updatedBy: session.userId,
-          updatedAt: now,
-        });
-      }
-
-      await tx.delete(caseStudies);
-      for (const c of parsed.caseStudies) {
-        const clean = sanitizeCaseStudyBlocks(c.blocks);
-        await tx.insert(caseStudies).values({
-          slug: c.slug,
-          title: c.title,
-          subtitle: c.subtitle,
-          year: c.year,
-          role: c.role,
-          timeline: c.timeline,
-          toolsJson: c.tools,
-          cardLayout: c.cardLayout,
-          cardImagesJson: c.cardImages,
-          overview: c.overview,
-          outcomeSummary: c.outcomeSummary,
-          outcomeIsPlaceholder: c.outcomeIsPlaceholder,
-          liveUrl: c.liveUrl ?? null,
-          repoUrl: c.repoUrl ?? null,
-          figmaUrl: c.figmaUrl ?? null,
-          status: c.status,
-          publishedAt: c.status === "published" ? now : null,
-          scheduledFor: c.scheduledFor ? new Date(c.scheduledFor) : null,
-          sortOrder: c.sortOrder,
-          featured: c.featured,
-          draftBlocksJson: clean,
-          publishedBlocksJson: c.status === "published" ? clean : [],
-          seoTitle: c.seoTitle,
-          seoDescription: c.seoDescription,
-          seoOgImageUrl: c.seoOgImageUrl,
-          seoCanonical: c.seoCanonical,
-          updatedBy: session.userId,
-          updatedAt: now,
-        });
-      }
-    });
+        }),
+      db.delete(navigationItems),
+      ...navInserts,
+      db.delete(socialLinks),
+      ...socialInserts,
+      db.delete(redirects),
+      ...redirectInserts,
+      db.delete(pages),
+      ...pageInserts,
+      db.delete(caseStudies),
+      ...csInserts,
+    ]);
 
     await recordAuditEvent({
       actorUserId: session.userId,

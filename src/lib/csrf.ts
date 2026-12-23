@@ -1,4 +1,5 @@
-import { safeEqualHex } from "./crypto";
+import { getStringEnv } from "./cf-env";
+import { safeEqualString } from "./crypto";
 
 export class CsrfError extends Error {
   readonly status = 403;
@@ -14,13 +15,20 @@ export function verifySameOrigin(request: Request): void {
   const origin = request.headers.get("origin");
   const referer = request.headers.get("referer");
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
-  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
+  const configuredOrigin = getStringEnv("NEXT_PUBLIC_SITE_URL");
 
   const allowedHosts = new Set<string>();
   if (host) allowedHosts.add(host.toLowerCase());
   if (configuredOrigin) {
     try {
-      allowedHosts.add(new URL(configuredOrigin).host.toLowerCase());
+      const configuredHost = new URL(configuredOrigin).host.toLowerCase();
+      allowedHosts.add(configuredHost);
+      // Allow www / apex pair for the configured custom domain
+      if (configuredHost.startsWith("www.")) {
+        allowedHosts.add(configuredHost.slice(4));
+      } else {
+        allowedHosts.add(`www.${configuredHost}`);
+      }
     } catch {
       // ignore invalid env value
     }
@@ -28,7 +36,6 @@ export function verifySameOrigin(request: Request): void {
 
   const candidate = origin || referer;
   if (!candidate) {
-    // Reject missing Origin/Referer on browser state-changing requests unless explicitly non-browser test
     throw new CsrfError("Missing Origin header.");
   }
 
@@ -44,14 +51,17 @@ export function verifySameOrigin(request: Request): void {
   }
 }
 
-export function verifyCsrfToken(request: Request, sessionCsrfToken: string): void {
+export async function verifyCsrfToken(
+  request: Request,
+  sessionCsrfToken: string
+): Promise<void> {
   const method = request.method.toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
 
   verifySameOrigin(request);
 
   const headerToken = request.headers.get("x-csrf-token");
-  if (!headerToken || !safeEqualHex(headerToken, sessionCsrfToken)) {
+  if (!headerToken || !(await safeEqualString(headerToken, sessionCsrfToken))) {
     throw new CsrfError("Invalid CSRF token.");
   }
 }

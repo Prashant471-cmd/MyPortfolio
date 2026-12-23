@@ -35,7 +35,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, allowPending2fa: true });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const body = confirmSchema.parse(await request.json());
 
     const result = await confirmTotpEnrollment({

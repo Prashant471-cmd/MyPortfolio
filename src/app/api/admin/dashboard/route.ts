@@ -18,29 +18,29 @@ export async function GET(request: Request) {
 
     const [pageCounts] = await db
       .select({
-        total: sql<number>`count(*)::int`,
-        published: sql<number>`count(*) filter (where ${pages.status} = 'published')::int`,
-        draft: sql<number>`count(*) filter (where ${pages.status} = 'draft')::int`,
+        total: sql<number>`count(*)`,
+        published: sql<number>`coalesce(sum(case when ${pages.status} = 'published' then 1 else 0 end), 0)`,
+        draft: sql<number>`coalesce(sum(case when ${pages.status} = 'draft' then 1 else 0 end), 0)`,
       })
       .from(pages);
 
     const [csCounts] = await db
       .select({
-        total: sql<number>`count(*)::int`,
-        published: sql<number>`count(*) filter (where ${caseStudies.status} = 'published')::int`,
-        draft: sql<number>`count(*) filter (where ${caseStudies.status} = 'draft')::int`,
-        scheduled: sql<number>`count(*) filter (where ${caseStudies.status} = 'scheduled')::int`,
+        total: sql<number>`count(*)`,
+        published: sql<number>`coalesce(sum(case when ${caseStudies.status} = 'published' then 1 else 0 end), 0)`,
+        draft: sql<number>`coalesce(sum(case when ${caseStudies.status} = 'draft' then 1 else 0 end), 0)`,
+        scheduled: sql<number>`coalesce(sum(case when ${caseStudies.status} = 'scheduled' then 1 else 0 end), 0)`,
       })
       .from(caseStudies);
 
     const [mediaCount] = await db
-      .select({ total: sql<number>`count(*)::int` })
+      .select({ total: sql<number>`count(*)` })
       .from(mediaAssets);
 
     const [unreadCount] =
       session.role === "owner"
         ? await db
-            .select({ total: sql<number>`count(*)::int` })
+            .select({ total: sql<number>`count(*)` })
             .from(contactMessages)
             .where(eq(contactMessages.status, "unread"))
         : [{ total: 0 }];

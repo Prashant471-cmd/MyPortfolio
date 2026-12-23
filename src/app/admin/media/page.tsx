@@ -20,6 +20,59 @@ interface Asset {
   variantsJson: Array<{ format: string; width: number }>;
 }
 
+/**
+ * Resizes and re-encodes raster images to WebP in the browser via Canvas,
+ * stripping EXIF/GPS metadata before upload. Preserves GIFs for animation.
+ */
+async function compressImageToWebp(
+  input: File
+): Promise<{ file: File; width: number; height: number }> {
+  if (input.type === "image/gif") {
+    return { file: input, width: 0, height: 0 };
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(input);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxWidth = 1600;
+      const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+      const width = Math.max(1, Math.round(img.naturalWidth * scale));
+      const height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve({ file: input, width: img.naturalWidth, height: img.naturalHeight });
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve({ file: input, width, height });
+            return;
+          }
+          const webpName = input.name.replace(/\.[^.]+$/, "") + ".webp";
+          resolve({
+            file: new File([blob], webpName, { type: "image/webp" }),
+            width,
+            height,
+          });
+        },
+        "image/webp",
+        0.84
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve({ file: input, width: 0, height: 0 });
+    };
+    img.src = objectUrl;
+  });
+}
+
 export default function AdminMediaPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [file, setFile] = useState<File | null>(null);
@@ -42,10 +95,13 @@ export default function AdminMediaPage() {
     e.preventDefault();
     if (!file) return;
     setUploading(true);
+    const compressed = await compressImageToWebp(file);
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", compressed.file);
     form.append("altText", altText);
     form.append("tags", tags);
+    if (compressed.width > 0) form.append("width", String(compressed.width));
+    if (compressed.height > 0) form.append("height", String(compressed.height));
 
     const res = await adminFetch<{ asset: Asset }>("/api/admin/media", {
       method: "POST",
@@ -59,7 +115,7 @@ export default function AdminMediaPage() {
     setFile(null);
     setAltText("");
     setTags("");
-    setToast({ tone: "success", msg: `Uploaded & optimized "${res.data.asset.filename}" to WebP/AVIF!` });
+    setToast({ tone: "success", msg: `Uploaded "${res.data.asset.filename}" to Cloudflare KV!` });
     load();
   };
 
@@ -80,13 +136,13 @@ export default function AdminMediaPage() {
   return (
     <AdminShell
       title="Media Library"
-      subtitle="Auto-optimized to WebP/AVIF with metadata stripping & required alt text"
+      subtitle="Compressed to WebP in browser (EXIF stripped), magic-byte verified, stored in Cloudflare KV"
     >
       {toast && <ToastBanner tone={toast.tone} message={toast.msg} onDismiss={() => setToast(null)} />}
 
       <form onSubmit={upload} className="nm-card p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
         <label className="md:col-span-4 space-y-1.5 text-xs font-semibold text-[#5c5c61]">
-          <span>Image file (PNG, JPEG, WebP, AVIF, GIF · max 10 MB)</span>
+          <span>Image file (PNG, JPEG, WebP, AVIF, GIF · max 8 MB)</span>
           <input
             type="file"
             required
@@ -122,7 +178,7 @@ export default function AdminMediaPage() {
           className="md:col-span-2 nm-btn-primary h-11 px-4 inline-flex items-center justify-center gap-1.5 text-sm"
         >
           <Upload className="h-4 w-4" />
-          {uploading ? "Optimizing..." : "Upload"}
+          {uploading ? "Compressing..." : "Upload"}
         </button>
       </form>
 

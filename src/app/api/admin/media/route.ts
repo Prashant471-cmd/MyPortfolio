@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         tagsJson: mediaAssets.tagsJson,
         createdAt: mediaAssets.createdAt,
         updatedAt: mediaAssets.updatedAt,
-        usageCount: sql<number>`(select count(*)::int from ${mediaUsages} where ${mediaUsages.mediaId} = ${mediaAssets.id})`,
+        usageCount: sql<number>`(select count(*) from ${mediaUsages} where ${mediaUsages.mediaId} = ${mediaAssets.id})`,
       })
       .from(mediaAssets)
       .orderBy(desc(mediaAssets.createdAt));
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "media:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const form = await request.formData();
     const file = form.get("file");
@@ -58,10 +58,14 @@ export async function POST(request: Request) {
       throw new UploadValidationError("Please attach an image file.");
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const rawWidth = Number(form.get("width") ?? 0);
+    const rawHeight = Number(form.get("height") ?? 0);
+    const bytes = new Uint8Array(await file.arrayBuffer());
     const processed = await processAndStoreImage({
-      buffer,
-      originalFilename: file.name || "upload.png",
+      bytes,
+      originalFilename: file.name || "upload.webp",
+      hintWidth: Number.isFinite(rawWidth) ? rawWidth : 0,
+      hintHeight: Number.isFinite(rawHeight) ? rawHeight : 0,
     });
 
     const tags = rawTags

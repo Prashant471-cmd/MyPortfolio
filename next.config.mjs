@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const isProd = process.env.NODE_ENV === "production";
@@ -58,13 +58,13 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  outputFileTracingRoot: __dirname,
-  serverExternalPackages: ["@node-rs/argon2", "sharp", "@electric-sql/pglite", "pg"],
+  outputFileTracingRoot: projectRoot,
+  serverExternalPackages: [],
   images: {
-    unoptimized: true, // We generate optimized WebP + AVIF variants directly via sharp
+    unoptimized: true,
   },
   webpack(config) {
-    config.resolve.alias["@"] = path.resolve(__dirname, "src");
+    config.resolve.alias["@"] = path.resolve(projectRoot, "src");
     return config;
   },
   async headers() {

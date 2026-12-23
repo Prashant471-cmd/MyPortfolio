@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     await requireAdminSession({ request, action: "dashboard:read" });
     const parsed = schema.parse(await request.json());
-    const token = signPreviewToken({
+    const token = await signPreviewToken({
       entityType: parsed.entityType,
       slug: parsed.slug,
       ttlSeconds: 300,

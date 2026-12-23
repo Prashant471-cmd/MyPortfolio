@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "settings:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = siteSettingsSchema.parse(await request.json());
     const db = await getDb();

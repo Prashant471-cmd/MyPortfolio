@@ -12,7 +12,7 @@ import { handleApiError } from "@/lib/http";
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const revokedCount = await revokeAllUserSessions(session.userId);
 
     await recordAuditEvent({

@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "users:manage" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = createUserSchema.parse(await request.json());
     const check = isStrongPassword(parsed.password);
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "users:manage" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { searchParams } = new URL(request.url);
     const id = z.string().uuid().parse(searchParams.get("id") ?? "");
 

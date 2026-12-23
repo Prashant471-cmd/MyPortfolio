@@ -23,17 +23,16 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "redirects:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
-    const parsed = z.array(redirectInputSchema).max(100).parse((await request.json()).redirects);
+    const raw = (await request.json()) as { redirects?: unknown };
+    const parsed = z.array(redirectInputSchema).max(100).parse(raw.redirects);
     const db = await getDb();
 
-    await db.transaction(async (tx) => {
-      await tx.delete(redirects);
-      if (parsed.length > 0) {
-        await tx.insert(redirects).values(parsed);
-      }
-    });
+    await db.batch([
+      db.delete(redirects),
+      ...parsed.map((r) => db.insert(redirects).values(r)),
+    ]);
 
     await recordAuditEvent({
       actorUserId: session.userId,

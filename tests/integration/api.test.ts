@@ -1,9 +1,13 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import * as OTPAuth from "otpauth";
 import { eq } from "drizzle-orm";
-import { getDbState, resetDbForTests } from "@/db";
+import {
+  resetMockCloudflareEnv,
+  type MockD1Database,
+} from "../mocks/cloudflare-workers";
+import { getDb } from "@/db";
 import { runSeed } from "@/db/seed";
 import { caseStudies, mediaAssets, pages, users } from "@/db/schema";
 import { hashPassword, SESSION_COOKIE_NAME } from "@/lib/auth";
@@ -15,18 +19,26 @@ import { GET as pagesGet } from "@/app/api/admin/pages/route";
 import { PATCH as pagePatch } from "@/app/api/admin/pages/[id]/route";
 import { GET as themeGet, PUT as themePut } from "@/app/api/admin/theme/route";
 import { GET as messagesGet } from "@/app/api/admin/messages/route";
+import { GET as mediaGet, POST as mediaPost } from "@/app/api/admin/media/route";
 import { DELETE as mediaDelete } from "@/app/api/admin/media/[id]/route";
+import { GET as serveMediaGet } from "@/app/api/media/[...key]/route";
 import { GET as revisionsGet, POST as revisionsPost } from "@/app/api/admin/revisions/route";
+import { GET as dashboardGet } from "@/app/api/admin/dashboard/route";
 import { POST as contactPost } from "@/app/api/contact/route";
 import { POST as cronPost } from "@/app/api/cron/publish/route";
 import { clearTestMailbox, getTestMailbox } from "@/lib/email";
 
-function makeReq(url: string, init: RequestInit & { cookie?: string; csrf?: string; origin?: string } = {}) {
+function makeReq(
+  url: string,
+  init: RequestInit & { cookie?: string; csrf?: string; origin?: string } = {}
+) {
   const headers = new Headers(init.headers);
-  headers.set("host", "localhost:3000");
+  headers.set("host", "localhost:3001");
   if ((init.method ?? "GET") !== "GET") {
-    headers.set("origin", init.origin ?? "http://localhost:3000");
-    headers.set("content-type", "application/json");
+    headers.set("origin", init.origin ?? "http://localhost:3001");
+    if (!(init.body instanceof FormData) && !headers.has("content-type")) {
+      headers.set("content-type", "application/json");
+    }
   }
   if (init.cookie) headers.set("cookie", init.cookie);
   if (init.csrf) headers.set("x-csrf-token", init.csrf);
@@ -38,9 +50,10 @@ function extractCookie(res: Response): string {
   return raw.split(";")[0];
 }
 
-describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQL via PGlite)", () => {
+describe("Integration: Full Auth, RBAC, CMS, KV Media, Contact, Cron & Rollback (Cloudflare D1 SQLite)", () => {
   const ownerPass = "Str0ng!PortfolioPass2026";
   const editorPass = "Editor!SafePass2026";
+  let mockDb: MockD1Database;
   let ownerCookie = "";
   let ownerCsrf = "";
   let totpSecret = "";
@@ -48,18 +61,25 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
   let editorCsrf = "";
 
   beforeAll(async () => {
-    Reflect.set(process.env, "NODE_ENV", "test");
-    process.env.BETTER_AUTH_SECRET = "test-secret-with-at-least-32-characters-long-xyz";
-    process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
-    process.env.CRON_SECRET = "test-cron-secret-1234567890abcdef";
-    process.env.OWNER_EMAIL = "owner@test.local";
-    process.env.OWNER_NAME = "Owner Test";
-    process.env.OWNER_PASSWORD = ownerPass;
+    const setup = resetMockCloudflareEnv({
+      NODE_ENV: "test",
+      BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters-long-xyz",
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3001",
+      CRON_SECRET: "test-cron-secret-1234567890abcdef",
+      OWNER_EMAIL: "owner@test.local",
+      OWNER_NAME: "Owner Test",
+      OWNER_PASSWORD: ownerPass,
+    });
+    mockDb = setup.db;
 
-    await resetDbForTests(":memory:");
+    const initSql = readFileSync(
+      path.resolve(process.cwd(), "drizzle", "d1", "0001_init.sql"),
+      "utf8"
+    );
+    await mockDb.exec(initSql);
     await runSeed();
 
-    const db = await getDbState().db;
+    const db = await getDb();
     await db.insert(users).values({
       email: "editor@test.local",
       name: "Editor Test",
@@ -70,8 +90,12 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     });
   });
 
+  afterAll(() => {
+    mockDb?.close();
+  });
+
   it("seeds all portfolio content accurately", async () => {
-    const db = await getDbState().db;
+    const db = await getDb();
     const allPages = await db.select().from(pages);
     const allStudies = await db.select().from(caseStudies);
     const allMedia = await db.select().from(mediaAssets);
@@ -82,14 +106,14 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
   });
 
   it("blocks unauthenticated access to admin API (401)", async () => {
-    const res = await pagesGet(makeReq("http://localhost:3000/api/admin/pages"));
+    const res = await pagesGet(makeReq("http://localhost:3001/api/admin/pages"));
     expect(res.status).toBe(401);
   });
 
   it("locks account after 5 failed password attempts (423)", async () => {
     for (let i = 0; i < 4; i++) {
       const r = await loginPost(
-        makeReq("http://localhost:3000/api/auth/login", {
+        makeReq("http://localhost:3001/api/auth/login", {
           method: "POST",
           body: JSON.stringify({ email: "owner@test.local", password: "WrongPassword1" }),
         })
@@ -97,15 +121,14 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       expect(r.status).toBe(401);
     }
     const fifth = await loginPost(
-      makeReq("http://localhost:3000/api/auth/login", {
+      makeReq("http://localhost:3001/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: "owner@test.local", password: "WrongPassword1" }),
       })
     );
     expect(fifth.status).toBe(423);
 
-    // Clear lock for subsequent tests (simulate lock expiry)
-    const db = getDbState().db;
+    const db = await getDb();
     await db
       .update(users)
       .set({ lockedUntil: null, failedLoginCount: 0 })
@@ -114,7 +137,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
 
   it("enforces mandatory 2FA enrollment before granting admin access", async () => {
     const loginRes = await loginPost(
-      makeReq("http://localhost:3000/api/auth/login", {
+      makeReq("http://localhost:3001/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: "owner@test.local", password: ownerPass }),
       })
@@ -125,17 +148,16 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     ownerCookie = extractCookie(loginRes);
     ownerCsrf = loginJson.csrfToken;
 
-    // Pending 2FA session MUST be rejected from admin pages
     const blocked = await pagesGet(
-      makeReq("http://localhost:3000/api/admin/pages", { cookie: ownerCookie })
+      makeReq("http://localhost:3001/api/admin/pages", { cookie: ownerCookie })
     );
     expect(blocked.status).toBe(403);
 
-    // Begin + confirm TOTP enrollment with real OTPAuth code
     const enrGet = await enrollGet(
-      makeReq("http://localhost:3000/api/auth/2fa/enroll", { cookie: ownerCookie })
+      makeReq("http://localhost:3001/api/auth/2fa/enroll", { cookie: ownerCookie })
     );
-    const enrData = (await enrGet.json()) as { secret: string; csrfToken: string };
+    const enrData = (await enrGet.json()) as { secret: string; qrDataUrl: string };
+    expect(enrData.qrDataUrl.startsWith("data:image/svg+xml")).toBe(true);
     totpSecret = enrData.secret;
     const totp = new OTPAuth.TOTP({
       secret: OTPAuth.Secret.fromBase32(totpSecret),
@@ -144,7 +166,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     });
 
     const confirmRes = await enrollPost(
-      makeReq("http://localhost:3000/api/auth/2fa/enroll", {
+      makeReq("http://localhost:3001/api/auth/2fa/enroll", {
         method: "POST",
         cookie: ownerCookie,
         csrf: ownerCsrf,
@@ -155,16 +177,18 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     const confirmJson = (await confirmRes.json()) as { backupCodes: string[] };
     expect(confirmJson.backupCodes).toHaveLength(8);
 
-    // Now admin access succeeds!
-    const ok = await pagesGet(
-      makeReq("http://localhost:3000/api/admin/pages", { cookie: ownerCookie })
+    const dash = await dashboardGet(
+      makeReq("http://localhost:3001/api/admin/dashboard", { cookie: ownerCookie })
     );
-    expect(ok.status).toBe(200);
+    expect(dash.status).toBe(200);
+    const dashJson = (await dash.json()) as { stats: { pages: { published: number }; media: number } };
+    expect(dashJson.stats.pages.published).toBe(1);
+    expect(dashJson.stats.media).toBe(17);
   });
 
   it("rejects CSRF attacks (wrong origin or missing x-csrf-token)", async () => {
     const crossOrigin = await themePut(
-      makeReq("http://localhost:3000/api/admin/theme", {
+      makeReq("http://localhost:3001/api/admin/theme", {
         method: "PUT",
         cookie: ownerCookie,
         csrf: ownerCsrf,
@@ -175,7 +199,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     expect(crossOrigin.status).toBe(403);
 
     const missingToken = await themePut(
-      makeReq("http://localhost:3000/api/admin/theme", {
+      makeReq("http://localhost:3001/api/admin/theme", {
         method: "PUT",
         cookie: ownerCookie,
         body: JSON.stringify({}),
@@ -186,7 +210,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
 
   it("enforces RBAC: editor can read pages but NOT theme or inbox", async () => {
     const loginRes = await loginPost(
-      makeReq("http://localhost:3000/api/auth/login", {
+      makeReq("http://localhost:3001/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: "editor@test.local", password: editorPass }),
       })
@@ -195,7 +219,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     editorCsrf = ((await loginRes.json()) as { csrfToken: string }).csrfToken;
 
     const eGet = await enrollGet(
-      makeReq("http://localhost:3000/api/auth/2fa/enroll", { cookie: editorCookie })
+      makeReq("http://localhost:3001/api/auth/2fa/enroll", { cookie: editorCookie })
     );
     const { secret } = (await eGet.json()) as { secret: string };
     const code = new OTPAuth.TOTP({
@@ -204,7 +228,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       period: 30,
     }).generate();
     await enrollPost(
-      makeReq("http://localhost:3000/api/auth/2fa/enroll", {
+      makeReq("http://localhost:3001/api/auth/2fa/enroll", {
         method: "POST",
         cookie: editorCookie,
         csrf: editorCsrf,
@@ -212,23 +236,23 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       })
     );
 
-    expect((await pagesGet(makeReq("http://localhost:3000/api/admin/pages", { cookie: editorCookie }))).status).toBe(200);
-    expect((await messagesGet(makeReq("http://localhost:3000/api/admin/messages", { cookie: editorCookie }))).status).toBe(403);
-    expect((await themePut(makeReq("http://localhost:3000/api/admin/theme", {
+    expect((await pagesGet(makeReq("http://localhost:3001/api/admin/pages", { cookie: editorCookie }))).status).toBe(200);
+    expect((await messagesGet(makeReq("http://localhost:3001/api/admin/messages", { cookie: editorCookie }))).status).toBe(403);
+    expect((await themePut(makeReq("http://localhost:3001/api/admin/theme", {
       method: "PUT",
       cookie: editorCookie,
       csrf: editorCsrf,
       body: JSON.stringify({}),
     }))).status).toBe(403);
-    expect((await themeGet(makeReq("http://localhost:3000/api/admin/theme", { cookie: editorCookie }))).status).toBe(200);
+    expect((await themeGet(makeReq("http://localhost:3001/api/admin/theme", { cookie: editorCookie }))).status).toBe(200);
   });
 
   it("sanitizes XSS payloads on page publish and supports version restore", async () => {
-    const db = getDbState().db;
+    const db = await getDb();
     const [home] = await db.select().from(pages).where(eq(pages.slug, "/")).limit(1);
 
     const patchRes = await pagePatch(
-      makeReq(`http://localhost:3000/api/admin/pages/${home.id}`, {
+      makeReq(`http://localhost:3001/api/admin/pages/${home.id}`, {
         method: "PATCH",
         cookie: ownerCookie,
         csrf: ownerCsrf,
@@ -257,12 +281,14 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       { params: Promise.resolve({ id: home.id }) }
     );
     expect(patchRes.status).toBe(200);
-    const updated = ((await patchRes.json()) as { page: { publishedBlocksJson: Array<{ data: { html: string } }> } }).page;
+    const updated = ((await patchRes.json()) as {
+      page: { publishedBlocksJson: Array<{ data: { html: string } }> };
+    }).page;
     expect(updated.publishedBlocksJson[0].data.html).not.toContain("<script");
     expect(updated.publishedBlocksJson[0].data.html).not.toContain("onerror");
 
     const revRes = await revisionsGet(
-      makeReq(`http://localhost:3000/api/admin/revisions?entityType=page&entityId=${home.id}`, {
+      makeReq(`http://localhost:3001/api/admin/revisions?entityType=page&entityId=${home.id}`, {
         cookie: ownerCookie,
       })
     );
@@ -271,7 +297,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     expect(v1).toBeDefined();
 
     const restoreRes = await revisionsPost(
-      makeReq("http://localhost:3000/api/admin/revisions", {
+      makeReq("http://localhost:3001/api/admin/revisions", {
         method: "POST",
         cookie: ownerCookie,
         csrf: ownerCsrf,
@@ -281,28 +307,80 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     expect(restoreRes.status).toBe(200);
   });
 
-  it("blocks deleting in-use media (409)", async () => {
-    const db = getDbState().db;
+  it("uploads a valid PNG to Workers KV, serves it with nosniff, and blocks in-use deletion (409)", async () => {
+    const pngBytes = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+      0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+      0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+      0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+      0x89,
+    ]);
+    const form = new FormData();
+    form.append("file", new File([pngBytes], "sample.png", { type: "image/png" }));
+    form.append("altText", "Tiny 1x1 test PNG");
+
+    const uploadRes = await mediaPost(
+      makeReq("http://localhost:3001/api/admin/media", {
+        method: "POST",
+        cookie: ownerCookie,
+        csrf: ownerCsrf,
+        body: form,
+      })
+    );
+    expect(uploadRes.status).toBe(201);
+    const { asset } = (await uploadRes.json()) as {
+      asset: { id: string; publicUrl: string; width: number; height: number };
+    };
+    expect(asset.width).toBe(1);
+    expect(asset.height).toBe(1);
+
+    const key = asset.publicUrl.replace("/api/media/", "");
+    const served = await serveMediaGet(
+      makeReq(`http://localhost:3001${asset.publicUrl}`),
+      { params: Promise.resolve({ key: [key] }) }
+    );
+    expect(served.status).toBe(200);
+    expect(served.headers.get("content-type")).toBe("image/png");
+    expect(served.headers.get("x-content-type-options")).toBe("nosniff");
+
+    const listRes = await mediaGet(
+      makeReq("http://localhost:3001/api/admin/media", { cookie: ownerCookie })
+    );
+    expect(listRes.status).toBe(200);
+
+    // Unused uploaded asset can be deleted cleanly
+    const delUnused = await mediaDelete(
+      makeReq(`http://localhost:3001/api/admin/media/${asset.id}`, {
+        method: "DELETE",
+        cookie: ownerCookie,
+        csrf: ownerCsrf,
+      }),
+      { params: Promise.resolve({ id: asset.id }) }
+    );
+    expect(delUnused.status).toBe(200);
+
+    // In-use seeded hero portrait MUST be blocked (409)
+    const db = await getDb();
     const [heroAsset] = await db
       .select()
       .from(mediaAssets)
       .where(eq(mediaAssets.storageKeyBase, "seed-portrait-hero"))
       .limit(1);
-    const res = await mediaDelete(
-      makeReq(`http://localhost:3000/api/admin/media/${heroAsset.id}`, {
+    const blocked = await mediaDelete(
+      makeReq(`http://localhost:3001/api/admin/media/${heroAsset.id}`, {
         method: "DELETE",
         cookie: ownerCookie,
         csrf: ownerCsrf,
       }),
       { params: Promise.resolve({ id: heroAsset.id }) }
     );
-    expect(res.status).toBe(409);
+    expect(blocked.status).toBe(409);
   });
 
   it("handles contact form submissions, email alert, and honeypot drop", async () => {
     clearTestMailbox();
     const res = await contactPost(
-      makeReq("http://localhost:3000/api/contact", {
+      makeReq("http://localhost:3001/api/contact", {
         method: "POST",
         body: JSON.stringify({
           name: "Hiring Manager",
@@ -316,7 +394,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     expect(getTestMailbox()).toHaveLength(1);
 
     const bot = await contactPost(
-      makeReq("http://localhost:3000/api/contact", {
+      makeReq("http://localhost:3001/api/contact", {
         method: "POST",
         body: JSON.stringify({
           name: "Spam Bot",
@@ -327,25 +405,25 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       })
     );
     expect(bot.status).toBe(200);
-    expect(getTestMailbox()).toHaveLength(1); // Not emailed!
+    expect(getTestMailbox()).toHaveLength(1);
   });
 
   it("protects scheduled publish cron and publishes due items", async () => {
     const unauth = await cronPost(
-      makeReq("http://localhost:3000/api/cron/publish", { method: "POST" })
+      makeReq("http://localhost:3001/api/cron/publish", { method: "POST" })
     );
     expect(unauth.status).toBe(401);
 
-    const db = getDbState().db;
+    const db = await getDb();
     await db
       .update(caseStudies)
       .set({ status: "scheduled", scheduledFor: new Date(Date.now() - 60_000) })
       .where(eq(caseStudies.slug, "dotm-website-redesign"));
 
     const ok = await cronPost(
-      makeReq("http://localhost:3000/api/cron/publish", {
+      makeReq("http://localhost:3001/api/cron/publish", {
         method: "POST",
-        headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+        headers: { Authorization: "Bearer test-cron-secret-1234567890abcdef" },
       })
     );
     expect(ok.status).toBe(200);
@@ -354,9 +432,8 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
   });
 
   it("supports 'log out everywhere' revoking active sessions immediately", async () => {
-    // Sign in again with real TOTP code to verify 2nd session flow too
     const l2 = await loginPost(
-      makeReq("http://localhost:3000/api/auth/login", {
+      makeReq("http://localhost:3001/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: "owner@test.local", password: ownerPass }),
       })
@@ -370,7 +447,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
       period: 30,
     }).generate();
     await verifyPost(
-      makeReq("http://localhost:3000/api/auth/2fa/verify", {
+      makeReq("http://localhost:3001/api/auth/2fa/verify", {
         method: "POST",
         cookie: c2,
         csrf: l2Json.csrfToken,
@@ -379,7 +456,7 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     );
 
     const outAll = await logoutAllPost(
-      makeReq("http://localhost:3000/api/auth/logout-all", {
+      makeReq("http://localhost:3001/api/auth/logout-all", {
         method: "POST",
         cookie: c2,
         csrf: l2Json.csrfToken,
@@ -388,16 +465,15 @@ describe("Integration: Full Auth, RBAC, CMS, Contact, Cron & Rollback (PostgreSQ
     expect(outAll.status).toBe(200);
     expect(extractCookie(outAll)).toContain(`${SESSION_COOKIE_NAME}=`);
 
-    // BOTH old sessions must now fail with 401!
-    expect((await pagesGet(makeReq("http://localhost:3000/api/admin/pages", { cookie: ownerCookie }))).status).toBe(401);
-    expect((await pagesGet(makeReq("http://localhost:3000/api/admin/pages", { cookie: c2 }))).status).toBe(401);
+    expect((await pagesGet(makeReq("http://localhost:3001/api/admin/pages", { cookie: ownerCookie }))).status).toBe(401);
+    expect((await pagesGet(makeReq("http://localhost:3001/api/admin/pages", { cookie: c2 }))).status).toBe(401);
   });
 
-  it("executes rollback migration SQL cleanly", async () => {
+  it("executes D1 rollback migration SQL cleanly", async () => {
     const downSql = readFileSync(
-      path.resolve(process.cwd(), "drizzle", "rollbacks", "0001_init_down.sql"),
+      path.resolve(process.cwd(), "drizzle", "d1", "rollbacks", "0001_init_down.sql"),
       "utf8"
     );
-    await expect(getDbState().execSql(downSql)).resolves.toBeUndefined();
+    await expect(mockDb.exec(downSql)).resolves.toBeDefined();
   });
 });

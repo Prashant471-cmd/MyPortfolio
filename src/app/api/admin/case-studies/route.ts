@@ -29,7 +29,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, action: "case_studies:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const parsed = caseStudyInputSchema.parse(await request.json());
     if (parsed.status === "published" || parsed.status === "scheduled") {

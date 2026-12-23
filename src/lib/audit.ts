@@ -23,11 +23,14 @@ export async function recordAuditEvent(params: {
       entityId: (params.entityId ?? "").slice(0, 120),
       summary: params.summary.slice(0, 500),
       diffJson: params.diffJson ?? null,
-      ipHash: hashIp(params.ip ?? ""),
+      ipHash: await hashIp(params.ip ?? ""),
       userAgent: (params.userAgent ?? "").slice(0, 240),
+      createdAt: new Date(),
     });
   } catch (err) {
-    // Log without breaking caller response while never leaking internals
-    console.error("[audit] Failed to persist event:", err instanceof Error ? err.message : err);
+    console.error(
+      "[audit] Failed to persist event:",
+      err instanceof Error ? err.message : err
+    );
   }
 }

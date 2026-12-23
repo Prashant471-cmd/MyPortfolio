@@ -22,7 +22,7 @@ export async function PATCH(
 ) {
   try {
     const session = await requireAdminSession({ request, action: "media:write" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { id } = await context.params;
     const parsed = patchSchema.parse(await request.json());
 
@@ -72,7 +72,7 @@ export async function DELETE(
 ) {
   try {
     const session = await requireAdminSession({ request, action: "media:delete" });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
     const { id } = await context.params;
     const db = await getDb();
 

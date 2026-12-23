@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getStringEnv } from "@/lib/cf-env";
 import { createPasswordResetToken, getClientIp } from "@/lib/auth";
 import { recordAuditEvent } from "@/lib/audit";
 import { verifySameOrigin } from "@/lib/csrf";
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
     // Always return the same generic message to prevent email enumeration
     if (created) {
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+      const siteUrl = getStringEnv("NEXT_PUBLIC_SITE_URL") || "http://localhost:3001";
       const resetUrl = `${siteUrl}/admin/reset-password?token=${encodeURIComponent(created.rawToken)}`;
       await sendEmail({
         to: created.userEmail,

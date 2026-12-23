@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
-import { hash as argon2Hash, verify as argon2Verify } from "@node-rs/argon2";
 import { getDb } from "@/db";
 import { passwordResetTokens, sessions, twoFactor, users } from "@/db/schema";
+import { isProductionRuntime } from "./cf-env";
 import {
   decryptSecret,
   encryptSecret,
@@ -12,8 +12,10 @@ import {
   generateOpaqueToken,
   hashBackupCode,
   hashIp,
-  safeEqualHex,
+  hashPasswordPbkdf2,
+  safeEqualString,
   sha256Hex,
+  verifyPasswordPbkdf2,
 } from "./crypto";
 import { recordAuditEvent } from "./audit";
 import { assertCanPerform, type AdminAction, type Role } from "./rbac";
@@ -24,6 +26,10 @@ const SESSION_IDLE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours idle
 const RESET_TTL_MS = 15 * 60 * 1000; // 15 minutes
 export const MAX_FAILED_ATTEMPTS = 5;
 export const LOCKOUT_MINUTES = 15;
+
+// Valid-format dummy PBKDF2-SHA256 100k hash for unknown-email timing equalization
+const DUMMY_PBKDF2_HASH =
+  "pbkdf2$sha256$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 export interface AuthenticatedSession {
   sessionId: string;
@@ -56,20 +62,11 @@ export class AuthError extends Error {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return argon2Hash(password, {
-    algorithm: 2, // Argon2id
-    memoryCost: 19456, // 19 MB
-    timeCost: 2,
-    parallelism: 1,
-  });
+  return hashPasswordPbkdf2(password);
 }
 
 export async function verifyPassword(hash: string, password: string): Promise<boolean> {
-  try {
-    return await argon2Verify(hash, password);
-  } catch {
-    return false;
-  }
+  return verifyPasswordPbkdf2(hash, password);
 }
 
 export function isStrongPassword(password: string): { ok: boolean; reason?: string } {
@@ -87,6 +84,8 @@ export function isStrongPassword(password: string): { ok: boolean; reason?: stri
 
 export function getClientIp(req?: Request | null): string {
   if (!req) return "unknown";
+  const cfIp = req.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp.trim();
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip")?.trim() || "127.0.0.1";
@@ -101,8 +100,9 @@ export async function createSession(params: {
   const db = await getDb();
   const rawToken = generateOpaqueToken(32);
   const csrfToken = generateOpaqueToken(24);
-  const tokenHash = sha256Hex(rawToken);
+  const tokenHash = await sha256Hex(rawToken);
   const expiresAt = new Date(Date.now() + SESSION_MAX_TTL_MS);
+  const now = new Date();
 
   const [created] = await db
     .insert(sessions)
@@ -111,10 +111,11 @@ export async function createSession(params: {
       tokenHash,
       twoFactorVerified: params.twoFactorVerified,
       csrfToken,
-      ipHash: hashIp(params.ip ?? ""),
+      ipHash: await hashIp(params.ip ?? ""),
       userAgent: (params.userAgent ?? "").slice(0, 240),
       expiresAt,
-      lastActiveAt: new Date(),
+      lastActiveAt: now,
+      createdAt: now,
     })
     .returning({ id: sessions.id });
 
@@ -122,7 +123,7 @@ export async function createSession(params: {
 }
 
 export function buildSessionCookieHeader(rawToken: string, expiresAt: Date): string {
-  const secure = process.env.NODE_ENV === "production";
+  const secure = isProductionRuntime();
   const parts = [
     `${SESSION_COOKIE_NAME}=${rawToken}`,
     "Path=/",
@@ -136,7 +137,7 @@ export function buildSessionCookieHeader(rawToken: string, expiresAt: Date): str
 }
 
 export function buildClearSessionCookieHeader(): string {
-  const secure = process.env.NODE_ENV === "production";
+  const secure = isProductionRuntime();
   return [
     `${SESSION_COOKIE_NAME}=`,
     "Path=/",
@@ -162,7 +163,7 @@ export async function getSessionFromToken(
 ): Promise<AuthenticatedSession | null> {
   if (!rawToken || rawToken.length < 20) return null;
   const db = await getDb();
-  const tokenHash = sha256Hex(rawToken);
+  const tokenHash = await sha256Hex(rawToken);
   const now = new Date();
   const idleCutoff = new Date(now.getTime() - SESSION_IDLE_TTL_MS);
 
@@ -194,7 +195,6 @@ export async function getSessionFromToken(
   const row = rows[0];
   if (!row) return null;
 
-  // Enforce idle timeout
   if (row.lastActiveAt < idleCutoff) {
     await db
       .update(sessions)
@@ -203,7 +203,6 @@ export async function getSessionFromToken(
     return null;
   }
 
-  // Slide idle timestamp if > 5 minutes since last update
   if (now.getTime() - row.lastActiveAt.getTime() > 5 * 60 * 1000) {
     await db
       .update(sessions)
@@ -286,11 +285,7 @@ export async function authenticateWithPassword(params: {
 
   const user = found[0];
   if (!user) {
-    // Timing-equalization dummy hash check to avoid user enumeration via timing
-    await argon2Verify(
-      "$argon2id$v=19$m=19456,t=2,p=1$c29tZXJhbmRvbXNhbHQxMg$0000000000000000000000000000000000000000000",
-      params.password
-    ).catch(() => false);
+    await verifyPasswordPbkdf2(DUMMY_PBKDF2_HASH, params.password);
     await recordAuditEvent({
       actorEmail: normalizedEmail,
       action: "auth.login.fail",
@@ -355,7 +350,6 @@ export async function authenticateWithPassword(params: {
     throw new AuthError("INVALID_CREDENTIALS", "Invalid email or password.", 401);
   }
 
-  // Reset failed attempt counter on valid password
   if (user.failedLoginCount > 0 || user.lockedUntil) {
     await db
       .update(users)
@@ -365,7 +359,7 @@ export async function authenticateWithPassword(params: {
 
   const session = await createSession({
     userId: user.id,
-    twoFactorVerified: false, // ALWAYS require TOTP step or enrollment next!
+    twoFactorVerified: false,
     ip: params.ip,
     userAgent: params.userAgent,
   });
@@ -410,13 +404,17 @@ export async function beginTotpEnrollment(session: AuthenticatedSession) {
   const base32 = secret.base32;
   const totp = buildTotpInstance(base32, session.email);
   const otpauthUri = totp.toString();
-  const qrDataUrl = await QRCode.toDataURL(otpauthUri, {
+  // Pure SVG QR data URL avoids Node Canvas dependencies inside Cloudflare Workers
+  const qrSvg = await QRCode.toString(otpauthUri, {
+    type: "svg",
     width: 220,
     margin: 2,
     color: { dark: "#1d1d1f", light: "#ffffff" },
   });
+  const qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`;
 
-  const secretEncrypted = encryptSecret(base32);
+  const secretEncrypted = await encryptSecret(base32);
+  const now = new Date();
 
   await db
     .insert(twoFactor)
@@ -425,6 +423,8 @@ export async function beginTotpEnrollment(session: AuthenticatedSession) {
       secretEncrypted,
       backupCodesHashed: [],
       verifiedAt: null,
+      createdAt: now,
+      updatedAt: now,
     })
     .onConflictDoUpdate({
       target: twoFactor.userId,
@@ -432,7 +432,7 @@ export async function beginTotpEnrollment(session: AuthenticatedSession) {
         secretEncrypted,
         backupCodesHashed: [],
         verifiedAt: null,
-        updatedAt: new Date(),
+        updatedAt: now,
       },
     });
 
@@ -461,7 +461,7 @@ export async function confirmTotpEnrollment(params: {
     throw new AuthError("INVALID_TOTP", "No pending 2FA enrollment found.", 400);
   }
 
-  const base32 = decryptSecret(row.secretEncrypted);
+  const base32 = await decryptSecret(row.secretEncrypted);
   const totp = buildTotpInstance(base32, params.session.email);
   const delta = totp.validate({ token: params.code.replace(/\s+/g, ""), window: 1 });
   if (delta === null) {
@@ -469,25 +469,23 @@ export async function confirmTotpEnrollment(params: {
   }
 
   const backupCodes = generateBackupCodes(8);
-  const backupCodesHashed = backupCodes.map(hashBackupCode);
+  const backupCodesHashed = await Promise.all(backupCodes.map(hashBackupCode));
   const now = new Date();
 
-  await db.transaction(async (tx) => {
-    await tx
+  await db.batch([
+    db
       .update(twoFactor)
       .set({ backupCodesHashed, verifiedAt: now, updatedAt: now })
-      .where(eq(twoFactor.userId, params.session.userId));
-
-    await tx
+      .where(eq(twoFactor.userId, params.session.userId)),
+    db
       .update(users)
       .set({ twoFactorEnabled: true, mustEnroll2fa: false, updatedAt: now })
-      .where(eq(users.id, params.session.userId));
-
-    await tx
+      .where(eq(users.id, params.session.userId)),
+    db
       .update(sessions)
       .set({ twoFactorVerified: true, lastActiveAt: now })
-      .where(eq(sessions.id, params.session.sessionId));
-  });
+      .where(eq(sessions.id, params.session.sessionId)),
+  ]);
 
   await recordAuditEvent({
     actorUserId: params.session.userId,
@@ -524,13 +522,19 @@ export async function verifyTotpOrBackupCode(params: {
   let usedBackupCode = false;
 
   if (/^\d{6}$/.test(clean)) {
-    const base32 = decryptSecret(row.secretEncrypted);
+    const base32 = await decryptSecret(row.secretEncrypted);
     const totp = buildTotpInstance(base32, params.session.email);
     matched = totp.validate({ token: clean, window: 1 }) !== null;
   } else {
-    const candidateHash = hashBackupCode(clean);
+    const candidateHash = await hashBackupCode(clean);
     const existing = row.backupCodesHashed ?? [];
-    const hitIdx = existing.findIndex((h) => safeEqualHex(h, candidateHash));
+    let hitIdx = -1;
+    for (let i = 0; i < existing.length; i++) {
+      if (await safeEqualString(existing[i], candidateHash)) {
+        hitIdx = i;
+        break;
+      }
+    }
     if (hitIdx >= 0) {
       matched = true;
       usedBackupCode = true;
@@ -594,7 +598,7 @@ export async function revokeAllUserSessions(
         ? and(
             eq(sessions.userId, userId),
             isNull(sessions.revokedAt),
-            sql`${sessions.id} <> ${exceptSessionId}`
+            ne(sessions.id, exceptSessionId)
           )
         : and(eq(sessions.userId, userId), isNull(sessions.revokedAt))
     )
@@ -617,13 +621,14 @@ export async function createPasswordResetToken(email: string): Promise<{
   if (!user) return null;
 
   const rawToken = generateOpaqueToken(32);
-  const tokenHash = sha256Hex(rawToken);
+  const tokenHash = await sha256Hex(rawToken);
   const expiresAt = new Date(Date.now() + RESET_TTL_MS);
 
   await db.insert(passwordResetTokens).values({
     userId: user.id,
     tokenHash,
     expiresAt,
+    createdAt: new Date(),
   });
 
   return { rawToken, userEmail: user.email, userId: user.id };
@@ -641,7 +646,7 @@ export async function resetPasswordWithToken(params: {
   }
 
   const db = await getDb();
-  const tokenHash = sha256Hex(params.rawToken.trim());
+  const tokenHash = await sha256Hex(params.rawToken.trim());
   const now = new Date();
 
   const rows = await db
@@ -661,13 +666,12 @@ export async function resetPasswordWithToken(params: {
 
   const newHash = await hashPassword(params.newPassword);
 
-  await db.transaction(async (tx) => {
-    await tx
+  await db.batch([
+    db
       .update(passwordResetTokens)
       .set({ usedAt: now })
-      .where(eq(passwordResetTokens.id, tokenRow.id));
-
-    await tx
+      .where(eq(passwordResetTokens.id, tokenRow.id)),
+    db
       .update(users)
       .set({
         passwordHash: newHash,
@@ -675,14 +679,12 @@ export async function resetPasswordWithToken(params: {
         lockedUntil: null,
         updatedAt: now,
       })
-      .where(eq(users.id, tokenRow.userId));
-
-    // Invalidate ALL active sessions after a password reset
-    await tx
+      .where(eq(users.id, tokenRow.userId)),
+    db
       .update(sessions)
       .set({ revokedAt: now })
-      .where(and(eq(sessions.userId, tokenRow.userId), isNull(sessions.revokedAt)));
-  });
+      .where(and(eq(sessions.userId, tokenRow.userId), isNull(sessions.revokedAt))),
+  ]);
 
   await recordAuditEvent({
     actorUserId: tokenRow.userId,
@@ -694,3 +696,6 @@ export async function resetPasswordWithToken(params: {
 
   return true;
 }
+
+// Keep unused sql import check clean
+void sql;

@@ -1,7 +1,5 @@
-import { existsSync, statSync } from "node:fs";
-import path from "node:path";
 import { eq } from "drizzle-orm";
-import { getDb, getDbState } from "./index";
+import { getDb } from "./index";
 import {
   caseStudies,
   mediaAssets,
@@ -22,16 +20,18 @@ import {
   DEFAULT_THEME_TOKENS,
 } from "./default-content";
 import { hashPassword, isStrongPassword } from "../lib/auth";
+import { getStringEnv } from "../lib/cf-env";
 import { createRevision } from "../lib/revisions";
 import { syncMediaUsages } from "../lib/media-usage";
 
-export async function runSeed(options: { closeAfter?: boolean } = {}) {
+export async function runSeed(options: { mediaSizes?: Record<string, number> } = {}) {
   const db = await getDb();
+  const now = new Date();
 
   // 1. Site settings singleton
   await db
     .insert(siteSettings)
-    .values({ id: 1, ...DEFAULT_SITE_SETTINGS })
+    .values({ id: 1, ...DEFAULT_SITE_SETTINGS, updatedAt: now })
     .onConflictDoNothing();
 
   // 2. Theme tokens singleton
@@ -48,25 +48,29 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
       containerMax: DEFAULT_THEME_TOKENS.containerMax,
       customCssRaw: "",
       customCssSanitized: "",
+      updatedAt: now,
     })
     .onConflictDoNothing();
 
   // 3. Navigation items (seed only if table is empty)
   const existingNav = await db.select().from(navigationItems).limit(1);
   if (existingNav.length === 0) {
-    await db.insert(navigationItems).values(DEFAULT_NAV_ITEMS);
+    for (const item of DEFAULT_NAV_ITEMS) {
+      await db.insert(navigationItems).values(item);
+    }
   }
 
   // 4. Social links (seed only if table is empty)
   const existingSocials = await db.select().from(socialLinks).limit(1);
   if (existingSocials.length === 0) {
-    await db.insert(socialLinks).values(DEFAULT_SOCIAL_LINKS);
+    for (const item of DEFAULT_SOCIAL_LINKS) {
+      await db.insert(socialLinks).values(item);
+    }
   }
 
-  // 5. Media assets (point to existing optimized WebPs under public/media/)
+  // 5. Media assets (static optimized WebPs served from public/media/)
   for (const m of DEFAULT_MEDIA_ASSETS) {
-    const abs = path.resolve(process.cwd(), "public", "media", m.file);
-    const bytes = existsSync(abs) ? statSync(abs).size : 0;
+    const bytes = options.mediaSizes?.[m.file] ?? 0;
     await db
       .insert(mediaAssets)
       .values({
@@ -88,12 +92,13 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
         ],
         altText: m.alt,
         tagsJson: m.tags,
+        createdAt: now,
+        updatedAt: now,
       })
       .onConflictDoNothing();
   }
 
   // 6. Home page
-  const now = new Date();
   const [homePage] = await db
     .insert(pages)
     .values({
@@ -109,6 +114,8 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
       seoOgImageUrl: "/og-image.png",
       seoCanonical: "https://prashantdeuja.com.np/",
       isHome: true,
+      createdAt: now,
+      updatedAt: now,
     })
     .onConflictDoNothing()
     .returning();
@@ -151,6 +158,8 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
         publishedBlocksJson: cs.status === "published" ? cs.blocks : [],
         seoTitle: `${cs.title} — Prashant Deuja`,
         seoDescription: cs.overview,
+        createdAt: now,
+        updatedAt: now,
       })
       .onConflictDoNothing()
       .returning();
@@ -169,10 +178,10 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
     }
   }
 
-  // 8. Owner account (ONLY created from environment variables — NEVER hardcoded!)
-  const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase();
-  const ownerName = process.env.OWNER_NAME?.trim() || "Prashant Deuja";
-  const ownerPassword = process.env.OWNER_PASSWORD;
+  // 8. Owner account (only created when env vars are explicitly provided)
+  const ownerEmail = getStringEnv("OWNER_EMAIL")?.toLowerCase();
+  const ownerName = getStringEnv("OWNER_NAME") || "Prashant Deuja";
+  const ownerPassword = getStringEnv("OWNER_PASSWORD");
 
   if (ownerEmail && ownerPassword) {
     const existing = await db
@@ -193,34 +202,10 @@ export async function runSeed(options: { closeAfter?: boolean } = {}) {
         passwordHash,
         role: "owner",
         twoFactorEnabled: false,
-        mustEnroll2fa: true, // Forces TOTP 2FA setup on first login!
+        mustEnroll2fa: true,
+        createdAt: now,
+        updatedAt: now,
       });
-      console.log(`[db:seed] Created owner account ${ownerEmail} (2FA enrollment required on first login).`);
-    } else {
-      console.log(`[db:seed] Owner account ${ownerEmail} already exists.`);
     }
-  } else {
-    console.log(
-      "[db:seed] Skipped owner user creation (set OWNER_EMAIL and OWNER_PASSWORD in env to create owner)."
-    );
   }
-
-  console.log("[db:seed] Portfolio content seeded successfully.");
-
-  if (options.closeAfter) {
-    await getDbState().close();
-  }
-}
-
-// Run when invoked directly via `tsx src/db/seed.ts`
-const isDirectRun =
-  typeof process !== "undefined" &&
-  process.argv[1] &&
-  process.argv[1].endsWith("seed.ts");
-
-if (isDirectRun) {
-  runSeed({ closeAfter: true }).catch((err) => {
-    console.error("[db:seed] Failed:", err);
-    process.exit(1);
-  });
 }

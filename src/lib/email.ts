@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getStringEnv, isProductionRuntime } from "./cf-env";
 
 export interface OutgoingEmail {
   to: string;
@@ -17,20 +18,20 @@ export function clearTestMailbox(): void {
   globalMailbox.__testMailbox = [];
 }
 
-export async function sendEmail(email: OutgoingEmail): Promise<{ delivered: boolean; mode: "resend" | "dev" | "test" }> {
-  if (process.env.NODE_ENV === "test") {
+export async function sendEmail(
+  email: OutgoingEmail
+): Promise<{ delivered: boolean; mode: "resend" | "dev" | "test" }> {
+  if (getStringEnv("NODE_ENV") === "test") {
     globalMailbox.__testMailbox = [...(globalMailbox.__testMailbox ?? []), email];
     return { delivered: true, mode: "test" };
   }
 
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim() || "portfolio@prashantdeuja.com.np";
+  const apiKey = getStringEnv("RESEND_API_KEY");
+  const from = getStringEnv("EMAIL_FROM") || "portfolio@prashantdeuja.com.np";
 
   if (!apiKey) {
-    // Safe dev fallback: print metadata without exposing secret tokens in production
-    if (process.env.NODE_ENV !== "production") {
+    if (!isProductionRuntime()) {
       console.info(`[email:dev] To=${email.to} Subject="${email.subject}"`);
-      console.info(`[email:dev] Body: ${email.text}`);
     } else {
       console.warn("[email] RESEND_API_KEY is not configured; notification skipped.");
     }

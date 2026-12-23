@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { resetMockCloudflareEnv } from "../mocks/cloudflare-workers";
 import {
   decryptSecret,
   encryptSecret,
   generateBackupCodes,
   hashBackupCode,
-  safeEqualHex,
+  hashPasswordPbkdf2,
+  safeEqualString,
+  verifyPasswordPbkdf2,
 } from "@/lib/crypto";
 import { contrastRatio, evaluateThemeContrast } from "@/lib/contrast";
 import { canPerform } from "@/lib/rbac";
@@ -20,21 +23,36 @@ import {
 } from "@/lib/validators/blocks";
 import { DEFAULT_HOME_BLOCKS, DEFAULT_THEME_TOKENS } from "@/db/default-content";
 
-describe("Security: Cryptography", () => {
-  it("encrypts and decrypts TOTP secrets via AES-256-GCM", () => {
-    const secret = "JBSWY3DPEHPK3PXP";
-    const enc = encryptSecret(secret);
-    expect(enc).not.toContain(secret);
-    expect(enc.split(".")).toHaveLength(3);
-    expect(decryptSecret(enc)).toBe(secret);
+describe("Security: Web Crypto (Cloudflare Workers compatible)", () => {
+  beforeAll(() => {
+    resetMockCloudflareEnv({
+      BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters-long-xyz",
+    });
   });
 
-  it("generates and hashes unique backup codes", () => {
+  it("encrypts and decrypts TOTP secrets via Web Crypto AES-256-GCM", async () => {
+    const secret = "JBSWY3DPEHPK3PXP";
+    const enc = await encryptSecret(secret);
+    expect(enc).not.toContain(secret);
+    expect(enc.split(".")).toHaveLength(3);
+    expect(await decryptSecret(enc)).toBe(secret);
+  });
+
+  it("hashes and verifies passwords with PBKDF2-SHA256 at 100k iterations", async () => {
+    const hash = await hashPasswordPbkdf2("Str0ng!PortfolioPass2026");
+    expect(hash.startsWith("pbkdf2$sha256$100000$")).toBe(true);
+    expect(await verifyPasswordPbkdf2(hash, "Str0ng!PortfolioPass2026")).toBe(true);
+    expect(await verifyPasswordPbkdf2(hash, "WrongPassword123")).toBe(false);
+    expect(await verifyPasswordPbkdf2("pbkdf2$sha256$600000$aa$bb", "x")).toBe(false);
+  });
+
+  it("generates and hashes unique backup codes", async () => {
     const codes = generateBackupCodes(8);
     expect(codes).toHaveLength(8);
-    const h1 = hashBackupCode(codes[0]);
-    const h2 = hashBackupCode(codes[0].toLowerCase().replace("-", ""));
-    expect(safeEqualHex(h1, h2)).toBe(true);
+    const h1 = await hashBackupCode(codes[0]);
+    const h2 = await hashBackupCode(codes[0].toLowerCase().replace("-", ""));
+    expect(await safeEqualString(h1, h2)).toBe(true);
+    expect(await safeEqualString("short", "different-length-secret")).toBe(false);
   });
 });
 
@@ -95,20 +113,23 @@ describe("Security: PostCSS AST Custom CSS Sanitizer", () => {
 describe("Security: File Signature & Upload Validator", () => {
   it("rejects PHP spoofed as JPG and SVG containing script", async () => {
     await expect(
-      validateImageSignature(Buffer.from("<?php echo 'pwn'; ?>"))
+      validateImageSignature(new TextEncoder().encode("<?php echo 'pwn'; ?>"))
     ).rejects.toThrow();
     await expect(
-      validateImageSignature(Buffer.from("<svg><script>alert(1)</script></svg>"))
+      validateImageSignature(new TextEncoder().encode("<svg><script>alert(1)</script></svg>"))
     ).rejects.toThrow();
-    await expect(validateImageSignature(Buffer.alloc(0))).rejects.toThrow();
+    await expect(validateImageSignature(new Uint8Array(0))).rejects.toThrow();
   });
 
   it("accepts a real minimal PNG magic header", async () => {
-    const realPng = Buffer.from([
+    const realPng = new Uint8Array([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
       0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
     ]);
-    await expect(validateImageSignature(realPng)).resolves.toBe("image/png");
+    await expect(validateImageSignature(realPng)).resolves.toEqual({
+      mime: "image/png",
+      ext: "png",
+    });
   });
 });
 

@@ -18,7 +18,7 @@ export default async function DraftPreviewPage({
   searchParams: Promise<{ token?: string }>;
 }) {
   const { token } = await searchParams;
-  const verified = verifyPreviewToken(token);
+  const verified = await verifyPreviewToken(token);
   if (!verified) notFound();
 
   const [settings, { socials }, studies] = await Promise.all([

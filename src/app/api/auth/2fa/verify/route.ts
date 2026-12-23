@@ -12,7 +12,7 @@ const verifySchema = z.object({
 export async function POST(request: Request) {
   try {
     const session = await requireAdminSession({ request, allowPending2fa: true });
-    verifyCsrfToken(request, session.csrfToken);
+    await verifyCsrfToken(request, session.csrfToken);
 
     const limit = await checkRateLimit(`totp:${session.userId}`, 8, 5 * 60);
     if (!limit.allowed) {

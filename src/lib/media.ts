@@ -1,20 +1,17 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import sharp from "sharp";
 import { fileTypeFromBuffer } from "file-type";
 import type { MediaVariant } from "@/db/schema";
+import { getMediaKvBinding } from "./cf-env";
 
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
-const ALLOWED_MIME = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/avif",
-  "image/gif",
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB (well within 25 MiB KV value limit)
+const ALLOWED_MIME = new Map<string, "webp" | "avif" | "png" | "jpeg" | "gif">([
+  ["image/png", "png"],
+  ["image/jpeg", "jpeg"],
+  ["image/webp", "webp"],
+  ["image/avif", "avif"],
+  ["image/gif", "gif"],
 ]);
-const RESPONSIVE_WIDTHS = [400, 800, 1360];
+
+const textDecoder = new TextDecoder();
 
 export class UploadValidationError extends Error {
   readonly status = 400;
@@ -23,96 +20,29 @@ export class UploadValidationError extends Error {
   }
 }
 
-export function isR2Configured(): boolean {
-  return Boolean(
-    process.env.R2_ACCOUNT_ID?.trim() &&
-      process.env.R2_ACCESS_KEY_ID?.trim() &&
-      process.env.R2_SECRET_ACCESS_KEY?.trim() &&
-      process.env.R2_BUCKET?.trim()
-  );
-}
-
-function getR2Client(): S3Client {
-  return new S3Client({
-    region: "auto",
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-    },
-  });
-}
-
-export function getLocalStorageRoot(): string {
-  return path.resolve(process.cwd(), ".local-storage", "media");
-}
-
-function buildPublicUrl(key: string): string {
-  if (isR2Configured() && process.env.R2_PUBLIC_URL?.trim()) {
-    return `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
-  }
-  return `/api/media/${key}`;
-}
-
-async function putObject(key: string, body: Buffer, contentType: string): Promise<void> {
-  if (isR2Configured()) {
-    const client = getR2Client();
-    await client.send(
-      new PutObjectCommand({
-        Bucket: process.env.R2_BUCKET!,
-        Key: key,
-        Body: body,
-        ContentType: contentType,
-        CacheControl: "public, max-age=31536000, immutable",
-      })
-    );
-    return;
-  }
-
-  const root = getLocalStorageRoot();
-  const safePath = path.resolve(root, key);
-  if (!safePath.startsWith(root + path.sep)) {
-    throw new Error("Refusing to write outside local storage directory.");
-  }
-  await mkdir(path.dirname(safePath), { recursive: true });
-  await writeFile(safePath, body);
-}
-
 export async function deleteStoredObjects(keys: string[]): Promise<void> {
-  if (isR2Configured()) {
-    const client = getR2Client();
-    for (const key of keys) {
-      await client
-        .send(
-          new DeleteObjectCommand({
-            Bucket: process.env.R2_BUCKET!,
-            Key: key,
-          })
-        )
-        .catch(() => {});
-    }
-    return;
-  }
-
-  const root = getLocalStorageRoot();
+  const kv = getMediaKvBinding();
+  if (!kv) return;
   for (const key of keys) {
-    const safePath = path.resolve(root, key);
-    if (safePath.startsWith(root + path.sep)) {
-      await rm(safePath, { force: true }).catch(() => {});
-    }
+    await kv.delete(key).catch(() => {});
   }
 }
 
-export async function validateImageSignature(buffer: Buffer): Promise<string> {
-  if (buffer.byteLength === 0) {
+export async function validateImageSignature(
+  data: ArrayBuffer | Uint8Array
+): Promise<{ mime: string; ext: "webp" | "avif" | "png" | "jpeg" | "gif" }> {
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  if (bytes.byteLength === 0) {
     throw new UploadValidationError("Uploaded file is empty.");
   }
-  if (buffer.byteLength > MAX_UPLOAD_BYTES) {
-    throw new UploadValidationError("File exceeds 10 MB limit.");
+  if (bytes.byteLength > MAX_UPLOAD_BYTES) {
+    throw new UploadValidationError("File exceeds 8 MB limit.");
   }
 
-  // Block SVG / XML / HTML / PHP polyglots explicitly by inspecting magic bytes AND header text
-  const headText = buffer.subarray(0, 256).toString("utf8").toLowerCase();
+  // Explicitly block SVG / XML / HTML / PHP polyglot payloads
+  const headText = textDecoder
+    .decode(bytes.subarray(0, Math.min(256, bytes.byteLength)))
+    .toLowerCase();
   if (
     headText.includes("<svg") ||
     headText.includes("<?php") ||
@@ -124,18 +54,77 @@ export async function validateImageSignature(buffer: Buffer): Promise<string> {
     );
   }
 
-  const detected = await fileTypeFromBuffer(buffer);
-  if (!detected || !ALLOWED_MIME.has(detected.mime)) {
+  const detected = await fileTypeFromBuffer(bytes);
+  const ext = detected ? ALLOWED_MIME.get(detected.mime) : undefined;
+  if (!detected || !ext) {
     throw new UploadValidationError(
       "Unsupported file signature. Only verified PNG, JPEG, WebP, AVIF, and GIF images are allowed."
     );
   }
-  return detected.mime;
+  return { mime: detected.mime, ext };
+}
+
+function readDimensions(bytes: Uint8Array, mime: string): { width: number; height: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  try {
+    if (mime === "image/png" && bytes.byteLength >= 24) {
+      return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
+    }
+    if (mime === "image/gif" && bytes.byteLength >= 10) {
+      return { width: view.getUint16(6, true), height: view.getUint16(8, true) };
+    }
+    if (mime === "image/webp" && bytes.byteLength >= 30) {
+      const chunk = textDecoder.decode(bytes.subarray(12, 16));
+      if (chunk === "VP8X") {
+        const w = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+        const h = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+        return { width: w, height: h };
+      }
+      if (chunk === "VP8L" && bytes.byteLength >= 25) {
+        const bits = view.getUint32(21, true);
+        return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+      }
+      if (chunk === "VP8 " && bytes.byteLength >= 30) {
+        return {
+          width: view.getUint16(26, true) & 0x3fff,
+          height: view.getUint16(28, true) & 0x3fff,
+        };
+      }
+    }
+    if (mime === "image/jpeg") {
+      let i = 2;
+      while (i + 9 < bytes.byteLength) {
+        if (bytes[i] !== 0xff) {
+          i++;
+          continue;
+        }
+        const marker = bytes[i + 1];
+        const segLen = view.getUint16(i + 2, false);
+        if (
+          marker === 0xc0 ||
+          marker === 0xc1 ||
+          marker === 0xc2
+        ) {
+          return {
+            height: view.getUint16(i + 5, false),
+            width: view.getUint16(i + 7, false),
+          };
+        }
+        if (segLen < 2) break;
+        i += 2 + segLen;
+      }
+    }
+  } catch {
+    // Fallback to zero when container dimensions cannot be parsed quickly
+  }
+  return { width: 0, height: 0 };
 }
 
 export async function processAndStoreImage(params: {
-  buffer: Buffer;
+  bytes: Uint8Array;
   originalFilename: string;
+  hintWidth?: number;
+  hintHeight?: number;
 }): Promise<{
   storageKeyBase: string;
   mimeType: string;
@@ -145,69 +134,47 @@ export async function processAndStoreImage(params: {
   publicUrl: string;
   variants: MediaVariant[];
 }> {
-  await validateImageSignature(params.buffer);
-
-  // Re-encoding through sharp strips ALL EXIF, GPS, ICC, and polyglot payloads
-  const baseImage = sharp(params.buffer, { failOn: "error", limitInputPixels: 40_000_000 });
-  const metadata = await baseImage.metadata();
-  if (!metadata.width || !metadata.height) {
-    throw new UploadValidationError("Could not read valid image dimensions.");
+  const { mime, ext } = await validateImageSignature(params.bytes);
+  const kv = getMediaKvBinding();
+  if (!kv) {
+    throw new Error("Cloudflare KV binding `MEDIA_KV` is not configured.");
   }
 
-  const storageKeyBase = randomUUID();
-  const widths = Array.from(
-    new Set(
-      RESPONSIVE_WIDTHS.filter((w) => w < metadata.width!).concat(
-        Math.min(metadata.width!, 1600)
-      )
-    )
-  ).sort((a, b) => a - b);
+  const parsedDims = readDimensions(params.bytes, mime);
+  const width = parsedDims.width || Math.max(0, Math.min(8000, params.hintWidth ?? 0));
+  const height = parsedDims.height || Math.max(0, Math.min(8000, params.hintHeight ?? 0));
 
-  const variants: MediaVariant[] = [];
+  const storageKeyBase = crypto.randomUUID();
+  const key = `${storageKeyBase}-${width || 0}.${ext}`;
+  const exactCopy = new Uint8Array(new ArrayBuffer(params.bytes.byteLength));
+  exactCopy.set(params.bytes);
 
-  for (const w of widths) {
-    const webpBuf = await sharp(params.buffer)
-      .rotate()
-      .resize({ width: w, withoutEnlargement: true })
-      .webp({ quality: 84 })
-      .toBuffer();
-    const webpKey = `${storageKeyBase}-${w}.webp`;
-    await putObject(webpKey, webpBuf, "image/webp");
-    variants.push({
-      format: "webp",
-      width: w,
-      url: buildPublicUrl(webpKey),
-      key: webpKey,
-      bytes: webpBuf.byteLength,
-    });
+  await kv.put(key, exactCopy.buffer, {
+    metadata: {
+      contentType: mime,
+      filename: params.originalFilename.slice(0, 120),
+      width,
+      height,
+      bytes: exactCopy.byteLength,
+    },
+  });
 
-    const avifBuf = await sharp(params.buffer)
-      .rotate()
-      .resize({ width: w, withoutEnlargement: true })
-      .avif({ quality: 72 })
-      .toBuffer();
-    const avifKey = `${storageKeyBase}-${w}.avif`;
-    await putObject(avifKey, avifBuf, "image/avif");
-    variants.push({
-      format: "avif",
-      width: w,
-      url: buildPublicUrl(avifKey),
-      key: avifKey,
-      bytes: avifBuf.byteLength,
-    });
-  }
-
-  const largestWebp = variants
-    .filter((v) => v.format === "webp")
-    .sort((a, b) => b.width - a.width)[0];
+  const url = `/api/media/${key}`;
+  const variant: MediaVariant = {
+    format: ext,
+    width,
+    url,
+    key,
+    bytes: exactCopy.byteLength,
+  };
 
   return {
     storageKeyBase,
-    mimeType: "image/webp",
-    bytes: largestWebp.bytes,
-    width: metadata.width,
-    height: metadata.height,
-    publicUrl: largestWebp.url,
-    variants,
+    mimeType: mime,
+    bytes: exactCopy.byteLength,
+    width,
+    height,
+    publicUrl: url,
+    variants: [variant],
   };
 }

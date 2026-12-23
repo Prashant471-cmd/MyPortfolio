@@ -8,6 +8,8 @@ import {
 import { BlockRenderer } from "@/components/public/BlockRenderer";
 import { DEFAULT_HOME_BLOCKS } from "@/db/default-content";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, home] = await Promise.all([
     getPublicSettings(),

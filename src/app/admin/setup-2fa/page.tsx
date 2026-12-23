@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Copy, ShieldCheck } from "lucide-react";
 import { adminFetch, setCsrfToken } from "@/components/admin/AdminClientLib";
 import { ToastBanner } from "@/components/admin/ConfirmDialog";
+import { ThemeToggle } from "@/components/soft-ui/ThemeToggle";
 
 export default function Setup2faPage() {
   const router = useRouter();
@@ -47,16 +48,19 @@ export default function Setup2faPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
+    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 relative">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeToggle />
+      </div>
       <div className="nm-card-elevated w-full max-w-lg p-7 md:p-9 space-y-6">
         <div className="space-y-2 text-center">
           <div className="mx-auto nm-card h-14 w-14 flex items-center justify-center">
-            <ShieldCheck className="h-6 w-6 text-[#b9380c]" />
+            <ShieldCheck className="h-6 w-6 text-[color:var(--nm-accent-text)]" />
           </div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-black">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-black text-[color:var(--nm-ink)]">
             {backupCodes ? "Save Your Backup Codes" : "Enable Mandatory 2FA"}
           </h1>
-          <p className="text-sm text-[#5c5c61]">
+          <p className="text-sm text-[color:var(--nm-muted)]">
             {backupCodes
               ? "Store these single-use recovery codes somewhere safe. They will not be shown again."
               : "Scan the QR code with Google Authenticator, 1Password, or Authy to protect your admin panel."}
@@ -99,16 +103,16 @@ export default function Setup2faPage() {
                 <div className="nm-card p-3">
                   <img src={qrDataUrl} alt="TOTP QR Code" width={200} height={200} className="rounded-lg" />
                 </div>
-                <p className="text-xs text-[#5c5c61] text-center break-all font-mono">
-                  Manual key: <strong className="text-[#1d1d1f]">{secret}</strong>
+                <p className="text-xs text-[color:var(--nm-muted)] text-center break-all font-mono">
+                  Manual key: <strong className="text-[color:var(--nm-ink)]">{secret}</strong>
                 </p>
               </div>
             ) : (
-              <p className="text-center text-sm text-[#5c5c61]">Generating authenticator key...</p>
+              <p className="text-center text-sm text-[color:var(--nm-muted)]">Generating authenticator key...</p>
             )}
 
             <div className="space-y-2">
-              <label htmlFor="enroll-code" className="text-sm font-semibold text-[#1d1d1f]">
+              <label htmlFor="enroll-code" className="text-sm font-semibold text-[color:var(--nm-ink)]">
                 Enter the 6-digit code to confirm
               </label>
               <input

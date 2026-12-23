@@ -141,7 +141,7 @@ export default function AdminMediaPage() {
       {toast && <ToastBanner tone={toast.tone} message={toast.msg} onDismiss={() => setToast(null)} />}
 
       <form onSubmit={upload} className="nm-card p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-        <label className="md:col-span-4 space-y-1.5 text-xs font-semibold text-[#5c5c61]">
+        <label className="md:col-span-4 space-y-1.5 text-xs font-semibold text-[color:var(--nm-muted)]">
           <span>Image file (PNG, JPEG, WebP, AVIF, GIF · max 8 MB)</span>
           <input
             type="file"
@@ -151,7 +151,7 @@ export default function AdminMediaPage() {
             className="nm-inset w-full p-2.5 text-xs"
           />
         </label>
-        <label className="md:col-span-4 space-y-1.5 text-xs font-semibold text-[#5c5c61]">
+        <label className="md:col-span-4 space-y-1.5 text-xs font-semibold text-[color:var(--nm-muted)]">
           <span>Alt text (required for accessibility)</span>
           <input
             type="text"
@@ -162,7 +162,7 @@ export default function AdminMediaPage() {
             className="nm-inset w-full h-11 px-3 text-sm"
           />
         </label>
-        <label className="md:col-span-2 space-y-1.5 text-xs font-semibold text-[#5c5c61]">
+        <label className="md:col-span-2 space-y-1.5 text-xs font-semibold text-[color:var(--nm-muted)]">
           <span>Tags</span>
           <input
             type="text"
@@ -189,9 +189,9 @@ export default function AdminMediaPage() {
               <img src={asset.publicUrl} alt={asset.altText} className="max-h-full max-w-full object-contain rounded-lg" />
             </div>
             <div className="space-y-1 min-w-0">
-              <p className="text-sm font-bold text-[#1d1d1f] truncate">{asset.filename}</p>
-              <p className="text-xs text-[#5c5c61] truncate">{asset.altText}</p>
-              <p className="text-[11px] text-[#5c5c61] tabular-nums">
+              <p className="text-sm font-bold text-[color:var(--nm-ink)] truncate">{asset.filename}</p>
+              <p className="text-xs text-[color:var(--nm-muted)] truncate">{asset.altText}</p>
+              <p className="text-[11px] text-[color:var(--nm-muted)] tabular-nums">
                 {asset.width}×{asset.height} · {(asset.bytes / 1024).toFixed(1)} KB · {asset.usageCount} use(s)
               </p>
             </div>
@@ -210,7 +210,7 @@ export default function AdminMediaPage() {
                 type="button"
                 onClick={() => setDeleteTarget(asset)}
                 aria-label={`Delete ${asset.filename}`}
-                className="nm-btn h-9 w-9 inline-flex items-center justify-center text-red-700"
+                className="nm-btn h-9 w-9 inline-flex items-center justify-center text-[color:var(--nm-error-ink)]"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

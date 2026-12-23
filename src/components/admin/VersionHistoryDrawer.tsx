@@ -70,8 +70,8 @@ export function VersionHistoryDrawer({
       <div className="nm-card-elevated w-full max-w-md h-full rounded-r-none p-6 flex flex-col gap-5 overflow-y-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-[#b9380c]" />
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold">
+            <History className="h-5 w-5 text-[color:var(--nm-accent-text)]" />
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--nm-ink)]">
               Version History
             </h2>
           </div>
@@ -88,22 +88,22 @@ export function VersionHistoryDrawer({
         {error && <div className="nm-alert-error rounded-2xl p-3 text-sm font-semibold">{error}</div>}
 
         {loading ? (
-          <p className="text-sm text-[#5c5c61]">Loading versions...</p>
+          <p className="text-sm text-[color:var(--nm-muted)]">Loading versions...</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-[#5c5c61]">No saved revisions yet.</p>
+          <p className="text-sm text-[color:var(--nm-muted)]">No saved revisions yet.</p>
         ) : (
           <ul className="space-y-3 list-none p-0 m-0">
             {rows.map((rev) => (
               <li key={rev.id} className="nm-card p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="nm-chip px-2.5 py-0.5 text-xs font-bold text-[#b9380c]">
+                  <span className="nm-chip px-2.5 py-0.5 text-xs font-bold text-[color:var(--nm-accent-text)]">
                     v{rev.versionNumber}
                   </span>
-                  <span className="text-xs text-[#5c5c61] tabular-nums">
+                  <span className="text-xs text-[color:var(--nm-muted)] tabular-nums">
                     {new Date(rev.createdAt).toLocaleString()}
                   </span>
                 </div>
-                <p className="text-sm text-[#1d1d1f]">{rev.changeNote || "Saved snapshot"}</p>
+                <p className="text-sm text-[color:var(--nm-ink)]">{rev.changeNote || "Saved snapshot"}</p>
                 <button
                   type="button"
                   disabled={restoringId === rev.id}

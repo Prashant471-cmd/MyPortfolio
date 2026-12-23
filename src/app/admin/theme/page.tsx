@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, History, Save } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2, History, Save, Sparkles } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { adminFetch } from "@/components/admin/AdminClientLib";
 import { ToastBanner } from "@/components/admin/ConfirmDialog";
@@ -92,6 +93,9 @@ export default function AdminThemePage() {
       subtitle="Single source of truth with live WCAG 4.5:1 warnings and PostCSS-sanitized CSS"
       actions={
         <>
+          <Link href="/styleguide" target="_blank" className="nm-btn h-10 px-4 inline-flex items-center gap-1.5 text-sm">
+            <Sparkles className="h-4 w-4" /> Styleguide
+          </Link>
           <button type="button" onClick={() => setHistoryOpen(true)} className="nm-btn h-10 px-4 inline-flex items-center gap-1.5 text-sm">
             <History className="h-4 w-4" /> History
           </button>
@@ -116,17 +120,17 @@ export default function AdminThemePage() {
                     <input
                       type="color"
                       aria-label={`Color picker for ${token}`}
-                      value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : "#1d1d1f"}
+                      value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : "#2c2926"}
                       onChange={(e) =>
                         setTheme({
                           ...theme,
                           colorsJson: { ...theme.colorsJson, [token]: e.target.value.toUpperCase() },
                         })
                       }
-                      className="h-10 w-10 rounded-lg border border-black/10 cursor-pointer shrink-0 bg-transparent"
+                      className="h-10 w-10 rounded-lg border-0 shadow-[var(--nm-elev-1)] cursor-pointer shrink-0 bg-transparent"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-mono font-bold text-[#1d1d1f] truncate">{token}</p>
+                      <p className="text-xs font-mono font-bold text-[color:var(--nm-ink)] truncate">{token}</p>
                       <input
                         value={hex}
                         onChange={(e) =>
@@ -135,7 +139,7 @@ export default function AdminThemePage() {
                             colorsJson: { ...theme.colorsJson, [token]: e.target.value },
                           })
                         }
-                        className="w-full bg-transparent text-xs font-mono text-[#5c5c61] focus:outline-none"
+                        className="w-full bg-transparent text-xs font-mono text-[color:var(--nm-muted)] border-0 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -148,7 +152,7 @@ export default function AdminThemePage() {
                 Typography &amp; Layout
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Display Font</span>
                   <select
                     value={theme.fontsJson.display}
@@ -162,7 +166,7 @@ export default function AdminThemePage() {
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Body / UI Font</span>
                   <select
                     value={theme.fontsJson.sans}
@@ -176,7 +180,7 @@ export default function AdminThemePage() {
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Container Max Width</span>
                   <input
                     value={theme.containerMax}
@@ -191,7 +195,7 @@ export default function AdminThemePage() {
               <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">
                 Safe Scoped Custom CSS
               </h2>
-              <p className="text-xs text-[#5c5c61]">
+              <p className="text-xs text-[color:var(--nm-muted)]">
                 Parsed with PostCSS AST and automatically scoped to{" "}
                 <code className="font-mono">[data-portfolio-root]</code>.{" "}
                 <code>@import</code>, <code>url()</code>, <code>position</code>,{" "}
@@ -232,14 +236,14 @@ export default function AdminThemePage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="h-8 w-8 rounded-lg border border-black/10 shrink-0 flex items-center justify-center text-xs font-black"
+                      className="h-8 w-8 rounded-lg shadow-[var(--nm-elev-1)] shrink-0 flex items-center justify-center text-xs font-black"
                       style={{ backgroundColor: c.background, color: c.foreground }}
                     >
                       Aa
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#1d1d1f] truncate">{c.label}</p>
-                      <p className="text-[11px] font-mono text-[#5c5c61]">
+                      <p className="text-xs font-bold text-[color:var(--nm-ink)] truncate">{c.label}</p>
+                      <p className="text-[11px] font-mono text-[color:var(--nm-muted)]">
                         {c.foreground} / {c.background}
                       </p>
                     </div>

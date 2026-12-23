@@ -32,7 +32,7 @@ export default async function DraftPreviewPage({
     if (!page) notFound();
     return (
       <div data-portfolio-root>
-        <div className="sticky top-0 z-50 bg-[#1d1d1f] text-white text-xs font-semibold px-4 py-2 text-center">
+        <div className="sticky top-0 z-50 bg-[color:var(--nm-slab-bg)] text-[color:var(--nm-ink-on-dark)] text-xs font-semibold px-4 py-2 text-center shadow-[var(--nm-elev-2)]">
           Draft Preview — {page.title} ({page.status})
         </div>
         <BlockRenderer
@@ -54,7 +54,7 @@ export default async function DraftPreviewPage({
   if (!cs) notFound();
   return (
     <div data-portfolio-root>
-      <div className="sticky top-0 z-50 bg-[#1d1d1f] text-white text-xs font-semibold px-4 py-2 text-center">
+      <div className="sticky top-0 z-50 bg-[color:var(--nm-slab-bg)] text-[color:var(--nm-ink-on-dark)] text-xs font-semibold px-4 py-2 text-center shadow-[var(--nm-elev-2)]">
         Draft Preview — {cs.title} ({cs.status})
       </div>
       <CaseStudyRenderer project={cs} nextProject={null} />

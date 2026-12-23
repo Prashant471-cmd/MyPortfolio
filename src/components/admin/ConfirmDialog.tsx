@@ -34,7 +34,7 @@ export function ToastBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="p-1 rounded-full hover:bg-black/5"
+          className="p-1 rounded-full hover:bg-black/10 border-0 bg-transparent text-current cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
@@ -71,11 +71,11 @@ export function ConfirmDialog({
       <div className="nm-card-elevated max-w-md w-full p-6 md:p-7 space-y-5">
         <h2
           id="confirm-title"
-          className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1d1d1f]"
+          className="font-[family-name:var(--font-display)] text-xl font-bold text-[color:var(--nm-ink)]"
         >
           {title}
         </h2>
-        <p className="text-sm leading-relaxed text-[#5c5c61]">{description}</p>
+        <p className="text-sm leading-relaxed text-[color:var(--nm-muted)]">{description}</p>
         <div className="flex items-center justify-end gap-3 pt-2">
           <button type="button" onClick={onCancel} className="nm-btn px-5 h-10 text-sm">
             Cancel
@@ -85,7 +85,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             className={
               destructive
-                ? "rounded-full px-5 h-10 text-sm font-semibold text-white bg-gradient-to-br from-red-600 to-red-700 shadow-[4px_5px_14px_rgba(185,28,28,0.28)]"
+                ? "rounded-full px-5 h-10 text-sm font-bold text-white border-0 cursor-pointer bg-gradient-to-br from-[#dc2626] to-[#b91c1c] shadow-[4px_5px_14px_rgba(185,28,28,0.34)]"
                 : "nm-btn-primary px-5 h-10 text-sm"
             }
           >

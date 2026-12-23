@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { IconGlyph } from "./IconGlyph";
+import { ThemeToggle } from "@/components/soft-ui/ThemeToggle";
 
 interface NavItem {
   id: string;
@@ -54,11 +55,8 @@ export function PublicHeader({
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-200 ${
-        scrolled || menuOpen
-          ? "bg-[color:var(--color-canvas)]/88 backdrop-blur-md border-b border-[color:var(--stroke-divider)] shadow-[var(--shadow-sm)]"
-          : "bg-[color:var(--color-canvas)]/72 backdrop-blur-sm border-b border-transparent"
-      }`}
+      data-scrolled={scrolled || menuOpen}
+      className="nm-header-glass sticky top-0 z-[var(--z-header)] transition-shadow duration-200"
     >
       <div className="page-container flex h-16 md:h-[72px] items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -116,13 +114,15 @@ export function PublicHeader({
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+
           {ctaLink && (
             <Link
               href={ctaLink.href.startsWith("#") ? `/${ctaLink.href}` : ctaLink.href}
               target={ctaLink.openNewTab ? "_blank" : undefined}
               rel={ctaLink.openNewTab ? "noopener noreferrer" : undefined}
-              className="on-dark btn-primary-dark group inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold whitespace-nowrap"
+              className="nm-btn-primary group inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-bold whitespace-nowrap"
             >
               <span>{ctaLink.label}</span>
               <IconGlyph
@@ -138,7 +138,7 @@ export function PublicHeader({
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="surface-pill inline-flex md:hidden h-11 w-11 items-center justify-center rounded-full text-[color:var(--color-ink)]"
+            className="nm-btn inline-flex md:hidden h-11 w-11 items-center justify-center rounded-full text-[color:var(--nm-ink)]"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -149,7 +149,7 @@ export function PublicHeader({
         <nav
           id="mobile-nav"
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[color:var(--stroke-divider)] bg-[color:var(--color-canvas)]"
+          className="md:hidden bg-[color:var(--nm-surface-raised)] shadow-[var(--nm-elev-3)]"
         >
           <div className="page-container py-4 flex flex-col gap-1">
             {regularLinks.map((item) => {

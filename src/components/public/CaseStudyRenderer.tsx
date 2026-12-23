@@ -1,74 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight, Code2, ExternalLink, LayoutGrid } from "lucide-react";
+import { BookOpen, Code2, ExternalLink, LayoutGrid } from "lucide-react";
 import type { CaseStudyBlock } from "@/lib/validators/blocks";
 import { sanitizeRichText } from "@/lib/sanitize-html";
-
-function GallerySlider({
-  images,
-  isMobileFrames,
-}: {
-  images: Array<{ url: string; alt: string; caption: string }>;
-  isMobileFrames: boolean;
-}) {
-  const [idx, setIdx] = useState(0);
-  const active = images[idx];
-  const prev = () => setIdx((i) => (i - 1 + images.length) % images.length);
-  const next = () => setIdx((i) => (i + 1) % images.length);
-
-  return (
-    <section
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") prev();
-        if (e.key === "ArrowRight") next();
-      }}
-      className="surface-frame rounded-[16px] p-4 sm:p-6 md:p-10 focus-visible:outline-offset-4"
-    >
-      <div className="relative flex items-center justify-center min-h-[280px] sm:min-h-[380px] md:min-h-[460px]">
-        <img
-          src={active.url}
-          alt={active.alt}
-          className={`mx-auto block ${
-            isMobileFrames
-              ? "max-h-[440px] w-auto rounded-[10px] shadow-[var(--shadow-md)] object-contain"
-              : "w-full max-w-[1040px] h-auto rounded-[10px] border border-[color:var(--color-ink)]/10 shadow-[var(--shadow-md)] object-contain"
-          }`}
-        />
-      </div>
-      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[color:var(--stroke-divider)] pt-5">
-        <p className="text-sm font-medium text-[color:var(--color-ink)]" aria-live="polite">
-          <span className="text-[color:var(--color-muted)] tabular-nums mr-2">
-            {idx + 1} / {images.length}
-          </span>
-          {active.caption}
-        </p>
-        {images.length > 1 && (
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={prev}
-              aria-label="Previous screenshot"
-              className="surface-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[color:var(--color-ink)]"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Next screenshot"
-              className="surface-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[color:var(--color-ink)]"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+import { PillCarousel } from "@/components/soft-ui/PillCarousel";
+import { SectionReveal } from "@/components/soft-ui/SectionReveal";
 
 export function CaseStudyRenderer({
   project,
@@ -96,10 +33,10 @@ export function CaseStudyRenderer({
   return (
     <article className="py-10 md:py-16 lg:py-20" aria-labelledby="case-study-title">
       <div className="page-container">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[color:var(--stroke-divider)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-8">
           <Link
             href="/#work"
-            className="surface-pill inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-[color:var(--color-ink)]"
+            className="nm-btn inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-[color:var(--nm-ink)]"
           >
             <LayoutGrid className="h-4 w-4" aria-hidden="true" />
             <span>Back to work</span>
@@ -110,10 +47,10 @@ export function CaseStudyRenderer({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="on-dark btn-primary-dark inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold"
+                className="nm-btn-primary inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-bold"
               >
                 <span>Live site</span>
-                <ExternalLink className="h-4 w-4 text-[color:var(--color-accent-on-dark)]" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
             {project.repoUrl && (
@@ -121,9 +58,9 @@ export function CaseStudyRenderer({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="surface-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-[color:var(--color-ink)]"
+                className="nm-btn inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-[color:var(--nm-ink)]"
               >
-                <Code2 className="h-4 w-4" />
+                <Code2 className="h-4 w-4" aria-hidden="true" />
                 <span>Source code</span>
               </a>
             )}
@@ -132,19 +69,19 @@ export function CaseStudyRenderer({
                 href={project.figmaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="surface-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-[color:var(--color-ink)]"
+                className="nm-btn inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-[color:var(--nm-ink)]"
               >
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 <span>Figma file</span>
               </a>
             )}
           </div>
         </div>
 
-        <header className="pt-10 pb-8 md:pt-14 md:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <header className="pt-8 pb-10 md:pt-12 md:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8 space-y-3">
             {project.subtitle && (
-              <p className="text-sm font-semibold text-[color:var(--color-accent-text)]">
+              <p className="text-sm font-semibold text-[color:var(--nm-accent-text)]">
                 {project.subtitle}
               </p>
             )}
@@ -155,30 +92,30 @@ export function CaseStudyRenderer({
               {project.title}
             </h1>
             {project.overview && (
-              <p className="text-lg leading-[1.55] text-[color:var(--color-muted)] max-w-[60ch]">
+              <p className="text-lg leading-[1.55] text-[color:var(--nm-muted)] max-w-[60ch]">
                 {project.overview}
               </p>
             )}
           </div>
 
-          <dl className="surface-card-muted lg:col-span-4 grid grid-cols-2 gap-4 rounded-[14px] p-5 m-0">
+          <dl className="nm-card-pressed lg:col-span-4 grid grid-cols-2 gap-4 rounded-[22px] p-6 m-0">
             <div>
-              <dt className="text-xs font-semibold text-[color:var(--color-muted)]">Role</dt>
-              <dd className="mt-1 text-sm font-semibold text-[color:var(--color-ink)] m-0">
+              <dt className="text-xs font-semibold text-[color:var(--nm-muted)]">Role</dt>
+              <dd className="mt-1 text-sm font-semibold text-[color:var(--nm-ink)] m-0">
                 {project.role}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-[color:var(--color-muted)]">Year</dt>
-              <dd className="mt-1 text-sm font-semibold text-[color:var(--color-ink)] tabular-nums m-0">
+              <dt className="text-xs font-semibold text-[color:var(--nm-muted)]">Year</dt>
+              <dd className="mt-1 text-sm font-semibold text-[color:var(--nm-ink)] tabular-nums m-0">
                 {project.year || project.timeline}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-xs font-semibold text-[color:var(--color-muted)]">
+              <dt className="text-xs font-semibold text-[color:var(--nm-muted)]">
                 Tools &amp; stack
               </dt>
-              <dd className="mt-1 text-sm font-semibold text-[color:var(--color-ink)] m-0">
+              <dd className="mt-1 text-sm font-semibold text-[color:var(--nm-ink)] m-0">
                 {project.toolsJson.join(", ")}
               </dd>
             </div>
@@ -190,20 +127,24 @@ export function CaseStudyRenderer({
             switch (block.type) {
               case "gallery":
                 return (
-                  <GallerySlider
+                  <PillCarousel
                     key={block.id}
-                    images={block.images}
+                    slides={block.images}
+                    label={block.heading || `${project.title} gallery`}
                     isMobileFrames={isMobileFrames}
+                    autoplay={block.autoplay ?? true}
+                    intervalMs={block.intervalMs ?? 2000}
+                    transition={block.transition ?? "fade"}
                   />
                 );
               case "image":
                 return (
                   <figure key={block.id} className="m-0 space-y-2">
-                    <div className="surface-frame rounded-[16px] p-4">
-                      <img src={block.url} alt={block.alt} className="w-full h-auto rounded-[10px]" />
+                    <div className="nm-card-elevated rounded-[22px] p-4">
+                      <img src={block.url} alt={block.alt} className="w-full h-auto rounded-[14px]" />
                     </div>
                     {block.caption && (
-                      <figcaption className="text-sm text-[color:var(--color-muted)]">
+                      <figcaption className="text-sm text-[color:var(--nm-muted)]">
                         {block.caption}
                       </figcaption>
                     )}
@@ -211,57 +152,62 @@ export function CaseStudyRenderer({
                 );
               case "text":
                 return (
-                  <section key={block.id} className="pt-4 border-t border-[color:var(--stroke-divider)] space-y-3">
+                  <SectionReveal key={block.id} className="nm-card rounded-[22px] p-6 md:p-8 space-y-3">
                     <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em]">
                       {block.number && (
-                        <span className="text-[color:var(--color-accent-text)] mr-2 tabular-nums">
+                        <span className="text-[color:var(--nm-accent-text)] mr-2 tabular-nums">
                           {block.number}
                         </span>
                       )}
                       {block.heading}
                     </h2>
                     <div
-                      className="text-base leading-[1.65] text-[color:var(--color-muted)] max-w-[66ch] space-y-3 [&_strong]:text-[color:var(--color-ink)] [&_a]:text-[color:var(--color-accent-text)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6"
+                      className="text-base leading-[1.65] text-[color:var(--nm-muted)] max-w-[66ch] space-y-3 [&_strong]:text-[color:var(--nm-ink)] [&_a]:text-[color:var(--nm-accent-text)] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6"
                       dangerouslySetInnerHTML={{ __html: sanitizeRichText(block.html) }}
                     />
-                  </section>
+                  </SectionReveal>
                 );
               case "process_steps":
                 return (
-                  <section key={block.id} className="pt-8 border-t border-[color:var(--stroke-divider)] space-y-6">
+                  <SectionReveal key={block.id} className="space-y-6">
                     <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em]">
                       {block.number && (
-                        <span className="text-[color:var(--color-accent-text)] mr-2 tabular-nums">
+                        <span className="text-[color:var(--nm-accent-text)] mr-2 tabular-nums">
                           {block.number}
                         </span>
                       )}
                       {block.heading}
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {block.steps.map((s) => (
-                        <div key={s.step} className="surface-card rounded-[14px] p-6 space-y-2">
-                          <span className="text-xs font-bold text-[color:var(--color-accent-text)] tabular-nums">
+                      {block.steps.map((s, idx) => (
+                        <div
+                          key={s.step}
+                          data-reveal-item
+                          style={{ ["--reveal-index" as string]: idx }}
+                          className="nm-card rounded-[20px] p-6 space-y-2"
+                        >
+                          <span className="text-xs font-bold text-[color:var(--nm-accent-text)] tabular-nums">
                             Step {s.step}
                           </span>
                           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
                             {s.title}
                           </h3>
-                          <p className="text-sm leading-[1.6] text-[color:var(--color-muted)]">
+                          <p className="text-sm leading-[1.6] text-[color:var(--nm-muted)]">
                             {s.detail}
                           </p>
                         </div>
                       ))}
                     </div>
-                  </section>
+                  </SectionReveal>
                 );
               case "quote":
                 return (
-                  <blockquote key={block.id} className="surface-card rounded-[16px] p-8 m-0 space-y-3">
-                    <p className="text-xl font-medium leading-[1.5] text-[color:var(--color-ink)]">
+                  <blockquote key={block.id} className="nm-card-stacked rounded-[22px] p-8 m-0 space-y-3">
+                    <p className="text-xl font-medium leading-[1.5] text-[color:var(--nm-ink)]">
                       &ldquo;{block.quote}&rdquo;
                     </p>
                     {block.author && (
-                      <footer className="text-sm text-[color:var(--color-muted)]">
+                      <footer className="text-sm text-[color:var(--nm-muted)]">
                         — {block.author}{block.role ? `, ${block.role}` : ""}
                       </footer>
                     )}
@@ -269,13 +215,13 @@ export function CaseStudyRenderer({
                 );
               case "metrics":
                 return (
-                  <section key={block.id} className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <section key={block.id} className="grid grid-cols-2 md:grid-cols-3 gap-5">
                     {block.items.map((m, i) => (
-                      <div key={i} className="surface-card rounded-[14px] p-6 text-center">
-                        <p className="font-[family-name:var(--font-display)] text-3xl font-black text-[color:var(--color-ink)] tabular-nums">
+                      <div key={i} className="nm-card rounded-[20px] p-6 text-center">
+                        <p className="font-[family-name:var(--font-display)] text-3xl font-black text-[color:var(--nm-ink)] tabular-nums">
                           {m.value}
                         </p>
-                        <p className="mt-1 text-sm text-[color:var(--color-muted)]">{m.label}</p>
+                        <p className="mt-1 text-sm text-[color:var(--nm-muted)]">{m.label}</p>
                       </div>
                     ))}
                   </section>
@@ -283,7 +229,7 @@ export function CaseStudyRenderer({
               case "figma_embed":
                 return (
                   <section key={block.id} className="space-y-2">
-                    <div className="surface-frame rounded-[16px] overflow-hidden aspect-[16/9]">
+                    <div className="nm-card-elevated rounded-[22px] overflow-hidden aspect-[16/9]">
                       <iframe
                         src={block.url}
                         title={block.title}
@@ -293,14 +239,14 @@ export function CaseStudyRenderer({
                       />
                     </div>
                     {block.caption && (
-                      <p className="text-sm text-[color:var(--color-muted)]">{block.caption}</p>
+                      <p className="text-sm text-[color:var(--nm-muted)]">{block.caption}</p>
                     )}
                   </section>
                 );
               case "video":
                 return (
                   <section key={block.id} className="space-y-2">
-                    <div className="surface-frame rounded-[16px] overflow-hidden aspect-[16/9]">
+                    <div className="nm-card-elevated rounded-[22px] overflow-hidden aspect-[16/9]">
                       <iframe
                         src={block.url}
                         title={block.title}
@@ -309,7 +255,7 @@ export function CaseStudyRenderer({
                       />
                     </div>
                     {block.caption && (
-                      <p className="text-sm text-[color:var(--color-muted)]">{block.caption}</p>
+                      <p className="text-sm text-[color:var(--nm-muted)]">{block.caption}</p>
                     )}
                   </section>
                 );
@@ -324,14 +270,14 @@ export function CaseStudyRenderer({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <figure className="m-0 space-y-2">
                         <span className="placeholder-note">{block.beforeLabel}</span>
-                        <div className="surface-frame rounded-[14px] p-3">
-                          <img src={block.beforeUrl} alt={block.beforeAlt} className="w-full rounded-[8px]" />
+                        <div className="nm-card-elevated rounded-[20px] p-3">
+                          <img src={block.beforeUrl} alt={block.beforeAlt} className="w-full rounded-[12px]" />
                         </div>
                       </figure>
                       <figure className="m-0 space-y-2">
                         <span className="placeholder-note">{block.afterLabel}</span>
-                        <div className="surface-frame rounded-[14px] p-3">
-                          <img src={block.afterUrl} alt={block.afterAlt} className="w-full rounded-[8px]" />
+                        <div className="nm-card-elevated rounded-[20px] p-3">
+                          <img src={block.afterUrl} alt={block.afterAlt} className="w-full rounded-[12px]" />
                         </div>
                       </figure>
                     </div>
@@ -344,19 +290,19 @@ export function CaseStudyRenderer({
         </div>
 
         {nextProject && (
-          <div className="mt-16 pt-10 border-t border-[color:var(--stroke-divider)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-16 nm-card-pressed rounded-[24px] p-7 md:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-[color:var(--color-muted)]">Next case study</p>
+              <p className="text-sm font-medium text-[color:var(--nm-muted)]">Next case study</p>
               <p className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[-0.02em]">
                 {nextProject.title}
               </p>
             </div>
             <Link
               href={`/work/${nextProject.slug}`}
-              className="on-dark btn-primary-dark group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold"
+              className="nm-btn-primary group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold"
             >
               <span>Open {nextProject.title}</span>
-              <BookOpen className="h-4 w-4 text-[color:var(--color-accent-on-dark)] transition-transform duration-200 group-hover:scale-110" />
+              <BookOpen className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
             </Link>
           </div>
         )}

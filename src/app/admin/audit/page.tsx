@@ -94,30 +94,37 @@ export default function AdminAuditPage() {
       {toast && <ToastBanner tone={toast.tone} message={toast.msg} onDismiss={() => setToast(null)} />}
 
       <div className="nm-card p-5 overflow-x-auto">
-        <table className="w-full text-left border-collapse text-sm">
+        <table className="w-full text-left border-separate border-spacing-y-2 text-sm">
           <thead>
-            <tr className="border-b border-black/10 text-xs uppercase tracking-wider text-[#5c5c61]">
-              <th className="py-3 pr-4">When</th>
-              <th className="py-3 pr-4">Actor</th>
-              <th className="py-3 pr-4">Action</th>
-              <th className="py-3">Summary</th>
+            <tr className="text-xs uppercase tracking-wider text-[color:var(--nm-muted)]">
+              <th className="py-2 px-4">When</th>
+              <th className="py-2 px-4">Actor</th>
+              <th className="py-2 px-4">Action</th>
+              <th className="py-2 px-4">Summary</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/5">
-            {logs.map((row) => (
-              <tr key={row.id}>
-                <td className="py-3 pr-4 text-xs text-[#5c5c61] whitespace-nowrap tabular-nums">
+          <tbody>
+            {logs.map((row, idx) => (
+              <tr
+                key={row.id}
+                className={
+                  idx % 2 === 0
+                    ? "bg-[color:var(--nm-surface-sunk)]/75"
+                    : "bg-[color:var(--nm-surface-raised)]"
+                }
+              >
+                <td className="py-3 px-4 rounded-l-[14px] text-xs text-[color:var(--nm-muted)] whitespace-nowrap tabular-nums">
                   {new Date(row.createdAt).toLocaleString()}
                 </td>
-                <td className="py-3 pr-4 font-medium text-[#1d1d1f] whitespace-nowrap">
+                <td className="py-3 px-4 font-medium text-[color:var(--nm-ink)] whitespace-nowrap">
                   {row.actorEmail || "system"}
                 </td>
-                <td className="py-3 pr-4">
-                  <span className="nm-chip px-2.5 py-0.5 text-xs font-mono font-semibold text-[#b9380c]">
+                <td className="py-3 px-4">
+                  <span className="nm-chip px-2.5 py-0.5 text-xs font-mono font-semibold text-[color:var(--nm-accent-text)]">
                     {row.action}
                   </span>
                 </td>
-                <td className="py-3 text-[#1d1d1f]">{row.summary}</td>
+                <td className="py-3 px-4 rounded-r-[14px] text-[color:var(--nm-ink)]">{row.summary}</td>
               </tr>
             ))}
           </tbody>

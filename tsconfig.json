@@ -33,12 +33,12 @@
     "**/*.ts",
     "**/*.tsx",
     "**/*.jsx",
-    ".next/types/**/*.ts",
     ".cloudflare/types/**/*.d.ts"
   ],
   "exclude": [
     "node_modules",
     "dist",
+    ".next",
     ".vinext"
   ]
 }

@@ -42,7 +42,7 @@ export function SplitPreviewPane({
   return (
     <div className="nm-card p-4 flex flex-col gap-3 min-h-[600px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#5c5c61]">
+        <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--nm-muted)]">
           Live Draft Preview
         </span>
 
@@ -61,7 +61,7 @@ export function SplitPreviewPane({
               aria-selected={viewport === id}
               data-active={viewport === id}
               onClick={() => setViewport(id)}
-              className="nm-tab inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold transition-all text-[#1d1d1f]"
+              className="nm-tab inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold transition-all"
             >
               <Icon className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{label}</span>
@@ -85,10 +85,10 @@ export function SplitPreviewPane({
             key={previewUrl}
             src={previewUrl}
             title="Live draft preview"
-            className={`${widthClass} max-w-full min-h-[560px] h-full rounded-[12px] bg-[#f5f5f7] border border-black/10 transition-all duration-200`}
+            className={`${widthClass} max-w-full min-h-[560px] h-full rounded-[14px] bg-[color:var(--nm-surface)] border-0 shadow-[var(--nm-elev-3)] transition-all duration-200`}
           />
         ) : (
-          <div className="flex items-center justify-center text-sm text-[#5c5c61]">
+          <div className="flex items-center justify-center text-sm text-[color:var(--nm-muted)]">
             Loading preview...
           </div>
         )}

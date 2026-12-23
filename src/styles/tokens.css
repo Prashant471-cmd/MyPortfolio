@@ -1,0 +1,260 @@
+/* ==========================================================================
+   Unified Soft-UI (Neumorphism) Design System Tokens
+   Shared single source of truth for BOTH Public Site & Admin Studio.
+   Warm Alabaster Light (#E7E4DD) + Tuned Warm Charcoal Dark (#1E1D1B)
+   Primary Accent: #F97316 (Orange) with WCAG 2.2 AA paired text variants.
+   Zero strokes on cards & buttons — depth comes from light, shadow & tint.
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+  /* Surface family (shared by page canvas & extruded components) */
+  --nm-surface: #e7e4dd;
+  --nm-surface-raised: #efeae2;
+  --nm-surface-subtle: #e0dcd3;
+  --nm-surface-sunk: #dbd6cc;
+  --nm-surface-glass: rgba(231, 228, 221, 0.72);
+  --nm-pill-glass: rgba(30, 29, 27, 0.56);
+  --nm-pill-glass-ink: #f5f2eb;
+
+  /* Typography colors (all WCAG 2.2 AA >= 4.5:1 verified) */
+  --nm-ink: #2c2926;             /* 11.4:1 on #E7E4DD */
+  --nm-muted: #56514b;           /* 6.1:1 on #E7E4DD, 5.4:1 on #DBD6CC */
+  --nm-ink-on-dark: #f2eee6;     /* 13.7:1 on #1E1D1B */
+  --nm-muted-on-dark: #bfb8ad;   /* 8.1:1 on #1E1D1B */
+  --nm-disabled-bg: #c6c1b7;
+  --nm-disabled-ink: #4b4641;    /* >= 5.1:1 on #C6C1B7 */
+
+  /* Brand Accent — Orange #F97316 */
+  --nm-primary: #f97316;         /* 6.00:1 w/ #1D1C1A */
+  --nm-primary-hi: #fa8632;      /* Top-left specular gradient */
+  --nm-primary-ink: #1d1c1a;     /* Crisp dark ink on vibrant orange */
+  --nm-accent-text: #a8320a;     /* 5.3:1 on #E7E4DD, 4.7:1 on #DBD6CC */
+  --nm-accent-on-dark: #fb923c;  /* 7.4:1 on #1E1D1B */
+  --nm-primary-glow: rgba(249, 115, 22, 0.34);
+
+  /* Semantic Alerts (soft tinted fills, >= 4.8:1 text contrast) */
+  --nm-success-bg: #abd8c1;
+  --nm-success-ink: #114b29;     /* 6.3:1 */
+  --nm-warning-bg: #e3ce8d;
+  --nm-warning-ink: #523500;     /* 7.1:1 */
+  --nm-error-bg: #e09894;
+  --nm-error-ink: #581513;       /* 5.4:1 */
+  --nm-status-ok: #15803d;
+
+  /* Top-left Light Source Shadow Pair (warm-tinted from #E7E4DD) */
+  --nm-shadow-light: rgba(255, 253, 248, 0.80);
+  --nm-shadow-light-strong: rgba(255, 254, 250, 0.94);
+  --nm-shadow-dark: rgba(110, 102, 88, 0.28);
+  --nm-shadow-dark-deep: rgba(88, 80, 66, 0.36);
+
+  /* Elevation Scale (1–5) */
+  --nm-elev-1:
+    3px 3px 6px var(--nm-shadow-dark),
+    -3px -3px 6px var(--nm-shadow-light);
+  --nm-elev-2:
+    6px 6px 13px var(--nm-shadow-dark),
+    -6px -6px 13px var(--nm-shadow-light);
+  --nm-elev-3:
+    10px 10px 22px var(--nm-shadow-dark),
+    -9px -9px 20px var(--nm-shadow-light-strong);
+  --nm-elev-4:
+    14px 14px 28px var(--nm-shadow-dark-deep),
+    -12px -12px 24px var(--nm-shadow-light-strong);
+  --nm-elev-5:
+    20px 20px 42px var(--nm-shadow-dark-deep),
+    -16px -16px 34px var(--nm-shadow-light-strong);
+
+  /* Inset Scale (1–3) */
+  --nm-inset-1:
+    inset 2px 2px 5px var(--nm-shadow-dark),
+    inset -2px -2px 5px var(--nm-shadow-light);
+  --nm-inset-2:
+    inset 4px 4px 9px var(--nm-shadow-dark),
+    inset -4px -4px 9px var(--nm-shadow-light);
+  --nm-inset-3:
+    inset 6px 6px 14px var(--nm-shadow-dark-deep),
+    inset -6px -6px 14px var(--nm-shadow-light);
+
+  /* Primary Button Raised + Glow */
+  --nm-primary-shadow:
+    5px 6px 14px rgba(249, 115, 22, 0.28),
+    -4px -4px 10px var(--nm-shadow-light),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  --nm-primary-shadow-hover:
+    6px 8px 22px rgba(249, 115, 22, 0.42),
+    -5px -5px 14px var(--nm-shadow-light-strong),
+    inset 0 1px 0 rgba(255, 255, 255, 0.50);
+  --nm-primary-shadow-pressed:
+    inset 3px 3px 7px rgba(154, 52, 18, 0.36),
+    inset -3px -3px 7px rgba(255, 237, 213, 0.45);
+
+  /* Accessibility Focus Ring (>= 3:1 outer contrast + soft orange glow) */
+  --nm-focus-ring:
+    0 0 0 2.5px var(--nm-accent-text),
+    0 0 0 6px rgba(249, 115, 22, 0.28),
+    0 0 16px rgba(249, 115, 22, 0.25);
+
+  /* Dark slab (e.g. active accordion & hero CTA pill) */
+  --nm-slab-bg: #23211e;
+  --nm-slab-bg-hi: #2d2a26;
+  --nm-slab-shadow:
+    12px 14px 28px rgba(40, 36, 30, 0.28),
+    -8px -8px 20px var(--nm-shadow-light);
+
+  /* Radius Scale */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* 8px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 128px;
+
+  /* Modular Type Scale */
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --type-display: clamp(2.5rem, 6vw, 4.5rem);
+  --type-h1: clamp(2.1rem, 4.2vw, 3.25rem);
+  --type-h2: clamp(1.6rem, 3vw, 2.25rem);
+  --type-h3: 1.25rem;
+  --type-body: 1rem;
+  --type-sm: 0.875rem;
+  --type-xs: 0.75rem;
+
+  /* Motion Scale */
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-reveal: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-header: 40;
+  --z-popover: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Legacy/CMS CSS variable aliases */
+  --color-canvas: var(--nm-surface);
+  --color-surface: var(--nm-surface-raised);
+  --color-surface-subtle: var(--nm-surface-subtle);
+  --color-ink: var(--nm-ink);
+  --color-ink-hover: #3c3834;
+  --color-grey: #a7a197;
+  --color-border: transparent;
+  --color-muted: var(--nm-muted);
+  --color-muted-on-dark: var(--nm-muted-on-dark);
+  --color-accent: var(--nm-primary);
+  --color-accent-text: var(--nm-accent-text);
+  --color-accent-on-dark: var(--nm-accent-on-dark);
+  --color-status-ok: var(--nm-status-ok);
+  --color-status-bg: var(--nm-success-bg);
+
+  --stroke-soft: transparent;
+  --stroke-divider: rgba(90, 82, 68, 0.14);
+  --stroke-hover: transparent;
+  --stroke-accent-soft: transparent;
+
+  --shadow-xs: var(--nm-elev-1);
+  --shadow-sm: var(--nm-elev-1);
+  --shadow-md: var(--nm-elev-2);
+  --shadow-frame: var(--nm-elev-2);
+  --shadow-frame-hover: var(--nm-elev-3);
+  --shadow-dark-pill: var(--nm-slab-shadow);
+  --shadow-dark-pill-hover: 14px 16px 32px rgba(40, 36, 30, 0.34), -8px -8px 22px var(--nm-shadow-light);
+  --shadow-dark-slab: var(--nm-slab-shadow);
+  --shadow-float: 0 22px 44px rgba(0, 0, 0, 0.32);
+
+  --container-max: 1280px;
+}
+
+/* ==========================================================================
+   Dark Theme — Tuned Warm Charcoal Neumorphism
+   ========================================================================== */
+html[data-theme="dark"] {
+  --nm-surface: #1e1d1b;
+  --nm-surface-raised: #252320;
+  --nm-surface-subtle: #181715;
+  --nm-surface-sunk: #141311;
+  --nm-surface-glass: rgba(30, 29, 27, 0.78);
+  --nm-pill-glass: rgba(242, 238, 230, 0.16);
+  --nm-pill-glass-ink: #f2eee6;
+
+  --nm-ink: #f2eee6;             /* 13.7:1 on #1E1D1B */
+  --nm-muted: #bbb4a8;           /* 7.7:1 on #1E1D1B */
+  --nm-ink-on-dark: #f2eee6;
+  --nm-muted-on-dark: #bbb4a8;
+  --nm-disabled-bg: #2a2825;
+  --nm-disabled-ink: #9d978d;    /* >= 5.0:1 on #2A2825 */
+
+  --nm-primary: #f97316;
+  --nm-primary-hi: #fb923c;
+  --nm-primary-ink: #1d1c1a;     /* 6.0:1 on #F97316 */
+  --nm-accent-text: #fb923c;     /* 7.4:1 on #1E1D1B */
+  --nm-accent-on-dark: #fb923c;
+  --nm-primary-glow: rgba(249, 115, 22, 0.38);
+
+  --nm-success-bg: #1c3d2d;
+  --nm-success-ink: #b6ebd0;     /* 8.6:1 */
+  --nm-warning-bg: #423516;
+  --nm-warning-ink: #f6e2a1;     /* 9.1:1 */
+  --nm-error-bg: #462221;
+  --nm-error-ink: #f8c6c2;       /* 8.0:1 */
+  --nm-status-ok: #4ade80;
+
+  --nm-shadow-light: rgba(255, 248, 232, 0.065);
+  --nm-shadow-light-strong: rgba(255, 248, 232, 0.095);
+  --nm-shadow-dark: rgba(0, 0, 0, 0.56);
+  --nm-shadow-dark-deep: rgba(0, 0, 0, 0.72);
+
+  --nm-primary-shadow:
+    5px 6px 16px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(249, 115, 22, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --nm-primary-shadow-hover:
+    6px 8px 22px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(249, 115, 22, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+
+  --nm-focus-ring:
+    0 0 0 2.5px #fb923c,
+    0 0 0 6px rgba(249, 115, 22, 0.30),
+    0 0 18px rgba(249, 115, 22, 0.34);
+
+  --nm-slab-bg: #272521;
+  --nm-slab-bg-hi: #302d28;
+  --nm-slab-shadow:
+    12px 14px 30px rgba(0, 0, 0, 0.62),
+    -8px -8px 18px rgba(255, 248, 232, 0.06);
+
+  --color-ink-hover: #35322e;
+  --stroke-divider: rgba(255, 248, 232, 0.08);
+}
+
+/* Accessibility: Increased Contrast deepens soft shadows */
+@media (prefers-contrast: more) {
+  :root,
+  html[data-theme="light"] {
+    --nm-shadow-dark: rgba(58, 52, 42, 0.46);
+    --nm-shadow-dark-deep: rgba(42, 37, 30, 0.58);
+    --nm-shadow-light: rgba(255, 255, 255, 0.96);
+    --nm-muted: #3d3934;
+  }
+  html[data-theme="dark"] {
+    --nm-shadow-light: rgba(255, 250, 240, 0.16);
+    --nm-shadow-dark: rgba(0, 0, 0, 0.85);
+    --nm-muted: #ded8cd;
+  }
+}

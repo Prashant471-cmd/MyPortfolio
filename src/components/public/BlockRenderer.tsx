@@ -6,6 +6,8 @@ import { IconGlyph } from "./IconGlyph";
 import { CopyEmailButton } from "./PublicFooter";
 import { SkillsAccordionBlock } from "./SkillsAccordionBlock";
 import { ContactFormBlock } from "./ContactFormBlock";
+import { SectionReveal } from "@/components/soft-ui/SectionReveal";
+import { PillCarousel } from "@/components/soft-ui/PillCarousel";
 
 interface CaseStudyCard {
   slug: string;
@@ -39,7 +41,7 @@ function CaseStudyCardMedia({ project }: { project: CaseStudyCard }) {
   if (project.cardLayout === "desktop") {
     return (
       <div className="w-full h-full p-5 sm:p-6 md:p-7 flex items-center justify-center">
-        <div className="w-full overflow-hidden rounded-[8px] border border-[color:var(--color-ink)]/10 bg-[color:var(--color-surface)] shadow-[0_14px_30px_rgba(29,29,31,0.12)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1 group-hover:scale-[1.015]">
+        <div className="w-full overflow-hidden rounded-[12px] bg-[color:var(--nm-surface-raised)] shadow-[var(--nm-elev-3)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1 group-hover:scale-[1.015]">
           <img
             src={imgs[0].url}
             alt={imgs[0].alt || `${project.title} screenshot`}
@@ -52,11 +54,11 @@ function CaseStudyCardMedia({ project }: { project: CaseStudyCard }) {
   if (project.cardLayout === "dual-web") {
     return (
       <div className="w-full h-full px-6 sm:px-8 pt-6 sm:pt-8 pb-0 flex items-end justify-center gap-4 overflow-hidden">
-        <div className="w-[46%] max-w-[230px] overflow-hidden rounded-t-[10px] border border-b-0 border-white/10 bg-[#0b0b0c] shadow-[0_16px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1.5">
+        <div className="w-[46%] max-w-[230px] overflow-hidden rounded-t-[12px] bg-[#0b0b0c] shadow-[0_16px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:-translate-y-1.5">
           <img src={imgs[0].url} alt={imgs[0].alt} className="w-full h-auto block" />
         </div>
         {imgs[1] && (
-          <div className="w-[46%] max-w-[230px] translate-y-4 overflow-hidden rounded-t-[10px] border border-b-0 border-white/10 bg-[#0b0b0c] shadow-[0_16px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-1">
+          <div className="w-[46%] max-w-[230px] translate-y-4 overflow-hidden rounded-t-[12px] bg-[#0b0b0c] shadow-[0_16px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-1">
             <img src={imgs[1].url} alt={imgs[1].alt} className="w-full h-auto block" />
           </div>
         )}
@@ -112,7 +114,7 @@ export function BlockRenderer({
                   key={block.id}
                   id="top"
                   aria-labelledby="hero-heading"
-                  className="relative pt-6 md:pt-8 lg:pt-10 border-b border-[color:var(--stroke-divider)] overflow-x-clip"
+                  className="relative pt-6 md:pt-8 lg:pt-10 overflow-x-clip"
                 >
                   <div className="page-container">
                     {settings.availabilityEnabled && settings.availabilityLabel && (
@@ -165,12 +167,12 @@ export function BlockRenderer({
 
                         <Link
                           href={block.data.ctaHref}
-                          className="on-dark btn-primary-dark group mt-2 inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold"
+                          className="nm-btn-primary group mt-2 inline-flex h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold"
                         >
                           <span>{block.data.ctaLabel}</span>
                           <IconGlyph
                             name={block.data.ctaIcon || "layout-grid"}
-                            className="h-4 w-4 text-[color:var(--color-accent-on-dark)] transition-transform duration-200 group-hover:scale-110"
+                            className="h-4 w-4 transition-transform duration-200 group-hover:scale-110"
                           />
                         </Link>
                       </div>
@@ -203,14 +205,21 @@ export function BlockRenderer({
                 ? caseStudies.filter((c) => c.featured)
                 : caseStudies;
               return (
-                <section
+                <SectionReveal
                   key={block.id}
                   id="work"
-                  aria-labelledby={`heading-${block.id}`}
-                  className="py-16 md:py-24 lg:py-28 border-b border-[color:var(--stroke-divider)]"
+                  ariaLabelledBy={`heading-${block.id}`}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24 lg:py-28"
                 >
                   <div className="page-container">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-14">
+                    <div
+                      data-reveal-item
+                      style={{ ["--reveal-index" as string]: 0 }}
+                      className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 md:mb-14"
+                    >
                       <div className="space-y-2">
                         <h2
                           id={`heading-${block.id}`}
@@ -219,38 +228,43 @@ export function BlockRenderer({
                           {block.data.heading}
                         </h2>
                         {block.data.subtitle && (
-                          <p className="text-base text-[color:var(--color-muted)] max-w-[46ch]">
+                          <p className="text-base text-[color:var(--nm-muted)] max-w-[46ch]">
                             {block.data.subtitle}
                           </p>
                         )}
                       </div>
                       {block.data.showCount && (
-                        <p className="text-sm font-medium text-[color:var(--color-muted)] tabular-nums shrink-0 whitespace-nowrap">
+                        <p className="text-sm font-medium text-[color:var(--nm-muted)] tabular-nums shrink-0 whitespace-nowrap">
                           Showing {list.length} case {list.length === 1 ? "study" : "studies"}
                         </p>
                       )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-8 gap-y-12 lg:gap-y-14">
-                      {list.map((project) => (
-                        <article key={project.slug} className="group flex flex-col h-full">
+                      {list.map((project, idx) => (
+                        <article
+                          key={project.slug}
+                          data-reveal-item
+                          style={{ ["--reveal-index" as string]: idx + 1 }}
+                          className="group flex flex-col h-full"
+                        >
                           <Link
                             href={`/work/${project.slug}`}
-                            className="flex flex-col h-full rounded-[14px] focus-visible:outline-offset-4"
+                            className="flex flex-col h-full rounded-[22px]"
                           >
-                            <div className="surface-frame aspect-[16/10] w-full rounded-[14px] overflow-hidden">
+                            <div className="surface-frame aspect-[16/10] w-full rounded-[22px] overflow-hidden">
                               <CaseStudyCardMedia project={project} />
                             </div>
-                            <div className="pt-4 flex flex-col gap-2 flex-1">
+                            <div className="pt-5 flex flex-col gap-2 flex-1">
                               <div className="flex items-baseline justify-between gap-3">
-                                <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.25rem,1.8vw,1.5rem)] font-bold leading-snug tracking-[-0.02em] text-[color:var(--color-ink)] group-hover:text-[color:var(--color-accent-text)] transition-colors">
+                                <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.25rem,1.8vw,1.5rem)] font-bold leading-snug tracking-[-0.02em] text-[color:var(--nm-ink)] group-hover:text-[color:var(--nm-accent-text)] transition-colors">
                                   {project.title}
                                 </h3>
-                                <span className="text-sm font-medium text-[color:var(--color-muted)] tabular-nums shrink-0">
+                                <span className="text-sm font-medium text-[color:var(--nm-muted)] tabular-nums shrink-0">
                                   {project.year}
                                 </span>
                               </div>
-                              <p className="text-sm font-medium text-[color:var(--color-muted)]">
+                              <p className="text-sm font-medium text-[color:var(--nm-muted)]">
                                 Role: {project.role}
                               </p>
                               <div className="pt-0.5">
@@ -259,14 +273,14 @@ export function BlockRenderer({
                                     [PLACEHOLDER] {project.outcomeSummary}
                                   </span>
                                 ) : (
-                                  <p className="text-sm text-[color:var(--color-ink)]">
+                                  <p className="text-sm text-[color:var(--nm-ink)]">
                                     {project.outcomeSummary}
                                   </p>
                                 )}
                               </div>
-                              <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--color-accent-text)]">
+                              <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--nm-accent-text)]">
                                 <span>View case study</span>
-                                <BookOpen className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+                                <BookOpen className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                               </span>
                             </div>
                           </Link>
@@ -274,7 +288,7 @@ export function BlockRenderer({
                       ))}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
             }
 
@@ -285,20 +299,30 @@ export function BlockRenderer({
                   heading={block.data.heading}
                   subtitle={block.data.subtitle}
                   items={block.data.items}
+                  revealEnabled={block.revealEnabled}
+                  revealDurationMs={block.revealDurationMs}
+                  revealStyle={block.revealStyle}
                 />
               );
 
             case "about":
               return (
-                <section
+                <SectionReveal
                   key={block.id}
                   id="about"
-                  aria-labelledby={`heading-${block.id}`}
-                  className="py-16 md:py-24 lg:py-28 border-b border-[color:var(--stroke-divider)]"
+                  ariaLabelledBy={`heading-${block.id}`}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24 lg:py-28"
                 >
                   <div className="page-container">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-10 items-start">
-                      <div className="lg:col-span-5 space-y-6">
+                      <div
+                        data-reveal-item
+                        style={{ ["--reveal-index" as string]: 0 }}
+                        className="lg:col-span-5 space-y-6"
+                      >
                         <h2
                           id={`heading-${block.id}`}
                           className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3rem)] font-extrabold leading-[1.06] tracking-[-0.03em]"
@@ -306,11 +330,11 @@ export function BlockRenderer({
                           {block.data.heading}
                         </h2>
                         {block.data.lead && (
-                          <p className="font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.6vw,1.375rem)] font-bold leading-snug text-[color:var(--color-ink)] max-w-[38ch]">
+                          <p className="font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.6vw,1.375rem)] font-bold leading-snug text-[color:var(--nm-ink)] max-w-[38ch]">
                             {block.data.lead}
                           </p>
                         )}
-                        <div className="space-y-4 text-base leading-[1.6] text-[color:var(--color-muted)] max-w-[60ch]">
+                        <div className="space-y-4 text-base leading-[1.6] text-[color:var(--nm-muted)] max-w-[60ch]">
                           {block.data.paragraphs.map((p, idx) => (
                             <p key={idx}>{p}</p>
                           ))}
@@ -320,7 +344,7 @@ export function BlockRenderer({
                             href={block.data.resumeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="surface-pill inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-[color:var(--color-ink)]"
+                            className="nm-btn inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-[color:var(--nm-ink)]"
                           >
                             {block.data.resumeLabel || "Download Resume"}
                           </a>
@@ -332,14 +356,14 @@ export function BlockRenderer({
 
                         {block.data.skills.length > 0 && (
                           <div className="pt-4 space-y-3">
-                            <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--color-ink)]">
+                            <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--nm-ink)]">
                               {block.data.skillsTitle}
                             </h3>
-                            <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+                            <ul className="flex flex-wrap gap-2.5 list-none p-0 m-0">
                               {block.data.skills.map((skill) => (
                                 <li
                                   key={skill}
-                                  className="surface-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[color:var(--color-ink)]"
+                                  className="nm-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[color:var(--nm-ink)]"
                                 >
                                   {skill}
                                 </li>
@@ -349,26 +373,30 @@ export function BlockRenderer({
                         )}
                       </div>
 
-                      <div className="lg:col-span-6 lg:col-start-7 flex flex-col justify-between gap-10">
+                      <div
+                        data-reveal-item
+                        style={{ ["--reveal-index" as string]: 1 }}
+                        className="lg:col-span-6 lg:col-start-7 flex flex-col justify-between gap-10"
+                      >
                         {block.data.timeline.length > 0 && (
-                          <div className="border-t border-[color:var(--stroke-divider)] divide-y divide-[color:var(--stroke-divider)]">
+                          <div className="space-y-4">
                             {block.data.timeline.map((item) => (
                               <div
                                 key={`${item.title}-${item.date}`}
-                                className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-6 items-baseline"
+                                className="nm-card rounded-[20px] p-5 md:p-6 grid grid-cols-1 sm:grid-cols-12 gap-y-2 sm:gap-x-6 items-baseline"
                               >
-                                <span className="sm:col-span-4 text-sm font-medium text-[color:var(--color-muted)] tabular-nums">
+                                <span className="sm:col-span-4 text-sm font-medium text-[color:var(--nm-muted)] tabular-nums">
                                   {item.date}
                                 </span>
                                 <div className="sm:col-span-8 space-y-1">
-                                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.015em] text-[color:var(--color-ink)]">
+                                  <h3 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[-0.015em] text-[color:var(--nm-ink)]">
                                     {item.title}
                                   </h3>
-                                  <p className="text-sm font-medium text-[color:var(--color-muted)]">
+                                  <p className="text-sm font-medium text-[color:var(--nm-muted)]">
                                     {item.org}
                                   </p>
                                   {item.note && (
-                                    <p className="pt-2 text-sm leading-[1.6] text-[color:var(--color-muted)] max-w-[46ch]">
+                                    <p className="pt-2 text-sm leading-[1.6] text-[color:var(--nm-muted)] max-w-[46ch]">
                                       {item.note}
                                     </p>
                                   )}
@@ -380,19 +408,19 @@ export function BlockRenderer({
 
                         {block.data.certifications.length > 0 && (
                           <div className="space-y-3">
-                            <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--color-ink)]">
+                            <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--nm-ink)]">
                               {block.data.certificationsTitle}
                             </h3>
-                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
+                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 list-none p-0 m-0">
                               {block.data.certifications.map((cert) => (
                                 <li
                                   key={cert.title}
-                                  className="surface-card rounded-[12px] p-4 space-y-0.5 hover:border-[color:var(--stroke-hover)] hover:shadow-[var(--shadow-md)]"
+                                  className="nm-card rounded-[18px] p-5 space-y-0.5 hover:shadow-[var(--nm-elev-3)]"
                                 >
-                                  <p className="text-sm font-semibold text-[color:var(--color-ink)]">
+                                  <p className="text-sm font-semibold text-[color:var(--nm-ink)]">
                                     {cert.title}
                                   </p>
-                                  <p className="text-[13px] text-[color:var(--color-muted)]">
+                                  <p className="text-[13px] text-[color:var(--nm-muted)]">
                                     {cert.issuer}
                                   </p>
                                 </li>
@@ -402,13 +430,13 @@ export function BlockRenderer({
                         )}
 
                         {block.data.stackGroups.length > 0 && (
-                          <div className="surface-card-muted grid grid-cols-1 sm:grid-cols-3 gap-6 rounded-[12px] p-6">
+                          <div className="nm-card-pressed grid grid-cols-1 sm:grid-cols-3 gap-6 rounded-[20px] p-6">
                             {block.data.stackGroups.map((g) => (
                               <div key={g.label} className="space-y-1">
-                                <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--color-ink)]">
+                                <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[color:var(--nm-ink)]">
                                   {g.label}
                                 </h3>
-                                <p className="text-sm leading-[1.55] text-[color:var(--color-muted)]">
+                                <p className="text-sm leading-[1.55] text-[color:var(--nm-muted)]">
                                   {g.items}
                                 </p>
                               </div>
@@ -418,36 +446,42 @@ export function BlockRenderer({
                       </div>
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "experience_timeline":
               return (
-                <section key={block.id} className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24"
+                >
                   <div className="page-container">
                     <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.75rem)] font-extrabold mb-3">
                       {block.data.heading}
                     </h2>
                     {block.data.subtitle && (
-                      <p className="text-base text-[color:var(--color-muted)] mb-10 max-w-[54ch]">
+                      <p className="text-base text-[color:var(--nm-muted)] mb-10 max-w-[54ch]">
                         {block.data.subtitle}
                       </p>
                     )}
-                    <div className="border-t border-[color:var(--stroke-divider)] divide-y divide-[color:var(--stroke-divider)]">
+                    <div className="space-y-4">
                       {block.data.items.map((item, idx) => (
-                        <div key={idx} className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-3">
-                          <span className="sm:col-span-3 text-sm font-medium text-[color:var(--color-muted)] tabular-nums">
+                        <div key={idx} className="nm-card rounded-[20px] p-6 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                          <span className="sm:col-span-3 text-sm font-medium text-[color:var(--nm-muted)] tabular-nums">
                             {item.date}
                           </span>
                           <div className="sm:col-span-9 space-y-1">
                             <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
                               {item.title}
                             </h3>
-                            <p className="text-sm font-medium text-[color:var(--color-muted)]">
+                            <p className="text-sm font-medium text-[color:var(--nm-muted)]">
                               {item.org}
                             </p>
                             {item.note && (
-                              <p className="text-sm text-[color:var(--color-muted)] max-w-[60ch]">
+                              <p className="text-sm text-[color:var(--nm-muted)] max-w-[60ch]">
                                 {item.note}
                               </p>
                             )}
@@ -456,83 +490,100 @@ export function BlockRenderer({
                       ))}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "testimonials":
               return (
-                <section key={block.id} className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24"
+                >
                   <div className="page-container">
                     <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.75rem)] font-extrabold mb-10">
                       {block.data.heading}
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {block.data.items.map((item, idx) => (
-                        <blockquote key={idx} className="surface-card rounded-[16px] p-6 md:p-8 m-0 space-y-4">
-                          <p className="text-base leading-[1.65] text-[color:var(--color-ink)]">
+                        <blockquote key={idx} className="nm-card-stacked rounded-[22px] p-6 md:p-8 m-0 space-y-4">
+                          <p className="text-base leading-[1.65] text-[color:var(--nm-ink)]">
                             &ldquo;{item.quote}&rdquo;
                           </p>
                           <footer className="text-sm">
-                            <span className="font-semibold text-[color:var(--color-ink)]">{item.author}</span>
+                            <span className="font-semibold text-[color:var(--nm-ink)]">{item.author}</span>
                             {item.role && (
-                              <span className="text-[color:var(--color-muted)]"> — {item.role}</span>
+                              <span className="text-[color:var(--nm-muted)]"> — {item.role}</span>
                             )}
                           </footer>
                         </blockquote>
                       ))}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "logos_clients":
               return (
-                <section key={block.id} className="py-14 md:py-20 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-14 md:py-20"
+                >
                   <div className="page-container space-y-6">
-                    <h2 className="text-sm font-semibold text-[color:var(--color-muted)] text-center">
+                    <h2 className="text-sm font-semibold text-[color:var(--nm-muted)] text-center">
                       {block.data.heading}
                     </h2>
                     <div className="flex flex-wrap items-center justify-center gap-4">
                       {block.data.items.map((item, idx) => (
-                        <div key={idx} className="surface-chip rounded-full px-5 py-2.5 text-sm font-semibold">
+                        <div key={idx} className="nm-chip rounded-full px-5 py-2.5 text-sm font-semibold">
                           {item.name}
                         </div>
                       ))}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "gallery":
               return (
-                <section key={block.id} className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24"
+                >
                   <div className="page-container space-y-8">
                     {block.data.heading && (
                       <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold">
                         {block.data.heading}
                       </h2>
                     )}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {block.data.images.map((img, idx) => (
-                        <figure key={idx} className="m-0 space-y-2">
-                          <div className="surface-frame rounded-[14px] overflow-hidden">
-                            <img src={img.url} alt={img.alt} className="w-full h-auto block" />
-                          </div>
-                          {img.caption && (
-                            <figcaption className="text-sm text-[color:var(--color-muted)]">
-                              {img.caption}
-                            </figcaption>
-                          )}
-                        </figure>
-                      ))}
-                    </div>
+                    <PillCarousel
+                      slides={block.data.images}
+                      label={block.data.heading || "Image gallery"}
+                      autoplay={block.data.autoplay ?? true}
+                      intervalMs={block.data.intervalMs ?? 2000}
+                      transition={block.data.transition ?? "fade"}
+                    />
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "rich_text":
               return (
-                <section key={block.id} className="py-14 md:py-20 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-14 md:py-20"
+                >
                   <div className="page-container max-w-[74ch] space-y-4">
                     {block.data.heading && (
                       <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold">
@@ -540,28 +591,31 @@ export function BlockRenderer({
                       </h2>
                     )}
                     <div
-                      className="space-y-4 text-base leading-[1.7] text-[color:var(--color-muted)] [&_a]:text-[color:var(--color-accent-text)] [&_a]:underline [&_strong]:text-[color:var(--color-ink)] [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6"
+                      className="space-y-4 text-base leading-[1.7] text-[color:var(--nm-muted)] [&_a]:text-[color:var(--nm-accent-text)] [&_a]:underline [&_strong]:text-[color:var(--nm-ink)] [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6"
                       dangerouslySetInnerHTML={{ __html: sanitizeRichText(block.data.html) }}
                     />
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "cta":
               return (
-                <section
+                <SectionReveal
                   key={block.id}
                   id="contact"
-                  aria-labelledby={`heading-${block.id}`}
-                  className="bg-[color:var(--color-surface-subtle)] py-20 md:py-28 lg:py-32 scroll-mt-20"
+                  ariaLabelledBy={`heading-${block.id}`}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="bg-[color:var(--nm-surface-subtle)] py-20 md:py-28 lg:py-32 scroll-mt-20"
                 >
                   <div className="page-container flex flex-col items-center text-center">
                     {block.data.showAvailability &&
                       settings.availabilityEnabled &&
                       settings.availabilityLabel && (
-                        <span className="surface-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-[color:var(--color-ink)] mb-6">
+                        <span className="nm-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-[color:var(--nm-ink)] mb-6">
                           <span
-                            className="status-dot h-2 w-2 rounded-full bg-[color:var(--color-status-ok)]"
+                            className="status-dot h-2 w-2 rounded-full bg-[color:var(--nm-status-ok)]"
                             aria-hidden="true"
                           />
                           {settings.availabilityLabel}
@@ -570,13 +624,13 @@ export function BlockRenderer({
 
                     <h2
                       id={`heading-${block.id}`}
-                      className="font-[family-name:var(--font-display)] font-black uppercase tracking-[-0.03em] leading-[1.02] text-[clamp(2.25rem,5.2vw,4rem)] text-[color:var(--color-ink)] max-w-[16ch]"
+                      className="font-[family-name:var(--font-display)] font-black uppercase tracking-[-0.03em] leading-[1.02] text-[clamp(2.25rem,5.2vw,4rem)] text-[color:var(--nm-ink)] max-w-[16ch]"
                     >
                       {block.data.heading}
                     </h2>
 
                     {block.data.body && (
-                      <p className="mt-5 text-base md:text-lg leading-[1.6] text-[color:var(--color-muted)] max-w-[46ch]">
+                      <p className="mt-5 text-base md:text-lg leading-[1.6] text-[color:var(--nm-muted)] max-w-[46ch]">
                         {block.data.body}
                       </p>
                     )}
@@ -584,22 +638,22 @@ export function BlockRenderer({
                     <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
                       <a
                         href={block.data.primaryHref}
-                        className="on-dark btn-primary-dark group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold"
+                        className="nm-btn-primary group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold"
                       >
                         <span>{block.data.primaryLabel}</span>
                         <IconGlyph
                           name={block.data.primaryIcon || "send"}
-                          className="h-4 w-4 text-[color:var(--color-accent-on-dark)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         />
                       </a>
                       {block.data.showCopyEmail && <CopyEmailButton email={settings.email} />}
                     </div>
 
-                    <p className="mt-5 text-sm font-medium text-[color:var(--color-muted)]">
+                    <p className="mt-5 text-sm font-medium text-[color:var(--nm-muted)]">
                       {settings.email} — {settings.location}
                     </p>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "contact_form":
@@ -609,37 +663,52 @@ export function BlockRenderer({
                   heading={block.data.heading}
                   subtitle={block.data.subtitle}
                   submitLabel={block.data.submitLabel}
+                  revealEnabled={block.revealEnabled}
+                  revealDurationMs={block.revealDurationMs}
+                  revealStyle={block.revealStyle}
                 />
               );
 
             case "faq":
               return (
-                <section key={block.id} className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24"
+                >
                   <div className="page-container max-w-[800px] space-y-8">
                     <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.75rem)] font-extrabold">
                       {block.data.heading}
                     </h2>
-                    <div className="divide-y divide-[color:var(--stroke-divider)] border-t border-b border-[color:var(--stroke-divider)]">
+                    <div className="space-y-4">
                       {block.data.items.map((item, idx) => (
-                        <details key={idx} className="py-5 group">
-                          <summary className="cursor-pointer font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--color-ink)]">
+                        <details key={idx} className="nm-card rounded-[20px] p-5 md:p-6 group">
+                          <summary className="cursor-pointer font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--nm-ink)]">
                             {item.question}
                           </summary>
-                          <p className="mt-3 text-base leading-[1.6] text-[color:var(--color-muted)] max-w-[64ch]">
+                          <p className="mt-3 text-base leading-[1.6] text-[color:var(--nm-muted)] max-w-[64ch]">
                             {item.answer}
                           </p>
                         </details>
                       ))}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             case "custom_block":
               return (
-                <section key={block.id} className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)]">
+                <SectionReveal
+                  key={block.id}
+                  enabled={block.revealEnabled}
+                  durationMs={block.revealDurationMs}
+                  style={block.revealStyle}
+                  className="py-16 md:py-24"
+                >
                   <div className="page-container">
-                    <div className="surface-card rounded-[20px] p-8 md:p-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div className="nm-card rounded-[24px] p-8 md:p-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                       <div className={`${block.data.imageUrl ? "md:col-span-7" : "md:col-span-12"} space-y-4`}>
                         {block.data.badge && (
                           <span className="placeholder-note">{block.data.badge}</span>
@@ -649,7 +718,7 @@ export function BlockRenderer({
                         </h2>
                         {block.data.bodyHtml && (
                           <div
-                            className="text-base leading-[1.65] text-[color:var(--color-muted)] max-w-[60ch] [&_a]:text-[color:var(--color-accent-text)] [&_a]:underline"
+                            className="text-base leading-[1.65] text-[color:var(--nm-muted)] max-w-[60ch] [&_a]:text-[color:var(--nm-accent-text)] [&_a]:underline"
                             dangerouslySetInnerHTML={{
                               __html: sanitizeRichText(block.data.bodyHtml),
                             }}
@@ -658,7 +727,7 @@ export function BlockRenderer({
                         {block.data.ctaLabel && block.data.ctaHref && (
                           <Link
                             href={block.data.ctaHref}
-                            className="on-dark btn-primary-dark inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold"
+                            className="nm-btn-primary inline-flex h-11 items-center rounded-full px-6 text-sm font-bold"
                           >
                             {block.data.ctaLabel}
                           </Link>
@@ -669,13 +738,13 @@ export function BlockRenderer({
                           <img
                             src={block.data.imageUrl}
                             alt={block.data.imageAlt || block.data.heading}
-                            className="w-full h-auto rounded-[14px] border border-[color:var(--stroke-soft)]"
+                            className="w-full h-auto rounded-[18px] shadow-[var(--nm-elev-3)]"
                           />
                         </div>
                       )}
                     </div>
                   </div>
-                </section>
+                </SectionReveal>
               );
 
             default:

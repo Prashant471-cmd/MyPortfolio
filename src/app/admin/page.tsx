@@ -56,15 +56,15 @@ export default function AdminDashboardPage() {
           return (
             <Link key={card.label} href={card.href} className="nm-card p-5 md:p-6 space-y-3 hover:-translate-y-0.5 transition-transform">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#5c5c61]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--nm-muted)]">
                   {card.label}
                 </span>
-                <Icon className="h-4 w-4 text-[#b9380c]" aria-hidden="true" />
+                <Icon className="h-4 w-4 text-[color:var(--nm-accent-text)]" aria-hidden="true" />
               </div>
-              <p className="font-[family-name:var(--font-display)] text-3xl font-black tabular-nums text-[#1d1d1f]">
+              <p className="font-[family-name:var(--font-display)] text-3xl font-black tabular-nums text-[color:var(--nm-ink)]">
                 {card.value}
               </p>
-              <p className="text-xs font-medium text-[#5c5c61]">{card.meta}</p>
+              <p className="text-xs font-medium text-[color:var(--nm-muted)]">{card.meta}</p>
             </Link>
           );
         })}
@@ -78,20 +78,20 @@ export default function AdminDashboardPage() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link href="/admin/pages" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <FileText className="h-4 w-4 text-[#b9380c]" />
+              <FileText className="h-4 w-4 text-[color:var(--nm-accent-text)]" />
               Page Builder
             </Link>
             <Link href="/admin/case-studies" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <Briefcase className="h-4 w-4 text-[#b9380c]" />
+              <Briefcase className="h-4 w-4 text-[color:var(--nm-accent-text)]" />
               Case Studies
             </Link>
             <Link href="/admin/media" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-              <ImageIcon className="h-4 w-4 text-[#b9380c]" />
+              <ImageIcon className="h-4 w-4 text-[color:var(--nm-accent-text)]" />
               Upload Media
             </Link>
             {data?.user.role === "owner" && (
               <Link href="/admin/theme" className="nm-btn h-11 px-4 inline-flex items-center justify-center gap-2 text-sm">
-                <Palette className="h-4 w-4 text-[#b9380c]" />
+                <Palette className="h-4 w-4 text-[color:var(--nm-accent-text)]" />
                 Theme Tokens
               </Link>
             )}
@@ -106,15 +106,15 @@ export default function AdminDashboardPage() {
             <ul className="space-y-2.5 list-none p-0 m-0">
               {data.recentAudit.map((ev) => (
                 <li key={ev.id} className="nm-inset rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span className="font-medium text-[#1d1d1f]">{ev.summary}</span>
-                  <span className="text-xs text-[#5c5c61] tabular-nums">
+                  <span className="font-medium text-[color:var(--nm-ink)]">{ev.summary}</span>
+                  <span className="text-xs text-[color:var(--nm-muted)] tabular-nums">
                     {new Date(ev.createdAt).toLocaleString()}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[#5c5c61]">
+            <p className="text-sm text-[color:var(--nm-muted)]">
               No recent audit events visible for your role.
             </p>
           )}
@@ -125,11 +125,11 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="nm-card p-6 space-y-4">
           <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">Pages</h2>
-          <ul className="space-y-2 list-none p-0 m-0">
+          <ul className="space-y-2.5 list-none p-0 m-0">
             {(data?.recentPages ?? []).map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 text-sm border-b border-black/5 pb-2">
-                <Link href="/admin/pages" className="font-semibold text-[#1d1d1f] hover:text-[#b9380c]">
-                  {p.title} <span className="text-xs font-normal text-[#5c5c61]">{p.slug}</span>
+              <li key={p.id} className="nm-inset rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-sm">
+                <Link href="/admin/pages" className="font-semibold text-[color:var(--nm-ink)] hover:text-[color:var(--nm-accent-text)]">
+                  {p.title} <span className="text-xs font-normal text-[color:var(--nm-muted)]">{p.slug}</span>
                 </Link>
                 <span className="nm-chip px-2.5 py-0.5 text-xs font-bold capitalize">
                   {p.status}
@@ -141,10 +141,10 @@ export default function AdminDashboardPage() {
 
         <div className="nm-card p-6 space-y-4">
           <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">Case studies</h2>
-          <ul className="space-y-2 list-none p-0 m-0">
+          <ul className="space-y-2.5 list-none p-0 m-0">
             {(data?.recentCaseStudies ?? []).map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-2 text-sm border-b border-black/5 pb-2">
-                <Link href="/admin/case-studies" className="font-semibold text-[#1d1d1f] hover:text-[#b9380c]">
+              <li key={c.id} className="nm-inset rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-sm">
+                <Link href="/admin/case-studies" className="font-semibold text-[color:var(--nm-ink)] hover:text-[color:var(--nm-accent-text)]">
                   {c.title}
                 </Link>
                 <span className="nm-chip px-2.5 py-0.5 text-xs font-bold capitalize">

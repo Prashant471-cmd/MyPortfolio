@@ -145,7 +145,7 @@ export default function AdminNavigationPage() {
                 type="button"
                 aria-label="Remove menu item"
                 onClick={() => setNavItems(navItems.filter((_, i) => i !== idx))}
-                className="md:col-span-2 nm-btn h-9 px-2 text-xs text-red-700 inline-flex items-center justify-center gap-1"
+                className="md:col-span-2 nm-btn h-9 px-2 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center justify-center gap-1"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Remove
               </button>
@@ -225,7 +225,7 @@ export default function AdminNavigationPage() {
                 type="button"
                 aria-label="Remove social"
                 onClick={() => setSocials(socials.filter((_, i) => i !== idx))}
-                className="md:col-span-2 nm-btn h-9 px-2 text-xs text-red-700 inline-flex items-center justify-center gap-1"
+                className="md:col-span-2 nm-btn h-9 px-2 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center justify-center gap-1"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Remove
               </button>

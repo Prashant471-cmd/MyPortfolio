@@ -71,11 +71,11 @@ export function PublicFooter({
   const footerSocials = socials.filter((s) => s.placement === "footer" || s.placement === "both");
 
   return (
-    <footer className="bg-[color:var(--color-surface-subtle)] border-t border-[color:var(--stroke-divider)] py-8">
+    <footer className="bg-[color:var(--nm-surface-subtle)] py-10">
       <div className="page-container flex flex-col md:flex-row items-center justify-between gap-5">
         <Link
           href="/"
-          className="on-dark btn-primary-dark inline-flex h-11 items-center gap-2.5 rounded-full pl-1.5 pr-5 text-sm font-semibold"
+          className="nm-btn-primary inline-flex h-11 items-center gap-2.5 rounded-full pl-1.5 pr-5 text-sm font-bold"
         >
           <img
             src={avatarUrl}

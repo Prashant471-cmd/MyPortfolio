@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import { SectionReveal } from "@/components/soft-ui/SectionReveal";
 
 interface SkillAccordionItem {
   id: string;
@@ -19,7 +20,7 @@ function Preview({ item }: { item: SkillAccordionItem }) {
   if (!item.previewPrimaryUrl) return null;
   if (item.previewKind === "desktop") {
     return (
-      <div className="relative mx-auto md:mx-0 w-full max-w-[300px] md:max-w-[320px] rounded-[10px] overflow-hidden border border-white/15 bg-white shadow-[var(--shadow-float)] md:rotate-2">
+      <div className="relative mx-auto md:mx-0 w-full max-w-[300px] md:max-w-[320px] rounded-[14px] overflow-hidden bg-[color:var(--nm-surface-raised)] shadow-[var(--shadow-float)] md:rotate-2">
         <img src={item.previewPrimaryUrl} alt={item.previewAlt} className="w-full h-auto block" />
       </div>
     );
@@ -30,13 +31,13 @@ function Preview({ item }: { item: SkillAccordionItem }) {
         <img
           src={item.previewPrimaryUrl}
           alt={`${item.previewAlt} — 1`}
-          className="w-[48%] h-auto rounded-[8px] border border-white/15 shadow-[var(--shadow-float)] -rotate-2"
+          className="w-[48%] h-auto rounded-[10px] shadow-[var(--shadow-float)] -rotate-2"
         />
         {item.previewSecondaryUrl && (
           <img
             src={item.previewSecondaryUrl}
             alt={`${item.previewAlt} — 2`}
-            className="w-[48%] h-auto rounded-[8px] border border-white/15 shadow-[var(--shadow-float)] translate-y-2 rotate-2"
+            className="w-[48%] h-auto rounded-[10px] shadow-[var(--shadow-float)] translate-y-2 rotate-2"
           />
         )}
       </div>
@@ -64,21 +65,30 @@ export function SkillsAccordionBlock({
   heading,
   subtitle,
   items,
+  revealEnabled = true,
+  revealDurationMs = 600,
+  revealStyle = "fade-up",
 }: {
   heading: string;
   subtitle: string;
   items: SkillAccordionItem[];
+  revealEnabled?: boolean;
+  revealDurationMs?: number;
+  revealStyle?: "fade-up" | "fade" | "none";
 }) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
-    <section
+    <SectionReveal
       id="process"
-      aria-labelledby="process-heading"
-      className="py-16 md:py-24 lg:py-28 border-b border-[color:var(--stroke-divider)] bg-[color:var(--color-surface-subtle)]/55"
+      ariaLabelledBy="process-heading"
+      enabled={revealEnabled}
+      durationMs={revealDurationMs}
+      style={revealStyle}
+      className="py-16 md:py-24 lg:py-28 bg-[color:var(--nm-surface-subtle)]/65"
     >
       <div className="page-container">
-        <div className="space-y-2 mb-10 md:mb-14">
+        <div className="space-y-2 mb-10 md:mb-14" data-reveal-item style={{ ["--reveal-index" as string]: 0 }}>
           <h2
             id="process-heading"
             className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3rem)] font-extrabold leading-[1.06] tracking-[-0.03em]"
@@ -86,22 +96,24 @@ export function SkillsAccordionBlock({
             {heading}
           </h2>
           {subtitle && (
-            <p className="text-base text-[color:var(--color-muted)] max-w-[46ch]">
+            <p className="text-base text-[color:var(--nm-muted)] max-w-[46ch]">
               {subtitle}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col divide-y divide-[color:var(--stroke-divider)] border-t border-b border-[color:var(--stroke-divider)]">
-          {items.map((item) => {
+        <div className="flex flex-col gap-4">
+          {items.map((item, idx) => {
             const isOpen = openId === item.id;
             return (
               <div
                 key={item.id}
+                data-reveal-item
+                style={{ ["--reveal-index" as string]: idx + 1 }}
                 className={
                   isOpen
-                    ? "on-dark dark-slab my-3 rounded-[16px] overflow-visible"
-                    : "transition-colors hover:bg-[color:var(--color-surface)]/55 rounded-[12px]"
+                    ? "dark-slab rounded-[22px] overflow-visible"
+                    : "nm-card rounded-[20px]"
                 }
               >
                 <button
@@ -110,24 +122,24 @@ export function SkillsAccordionBlock({
                   aria-expanded={isOpen}
                   aria-controls={`panel-${item.id}`}
                   onClick={() => setOpenId((cur) => (cur === item.id ? null : item.id))}
-                  className={`group w-full text-left flex items-center justify-between gap-4 transition-colors focus-visible:outline-offset-[-3px] ${
+                  className={`group w-full text-left flex items-center justify-between gap-4 rounded-[20px] transition-colors cursor-pointer ${
                     isOpen
-                      ? "px-6 pt-6 pb-2 md:px-10 md:pt-8 md:pb-3 rounded-t-[16px]"
-                      : "min-h-[76px] md:min-h-[96px] py-5 md:py-7 px-1 hover:text-[color:var(--color-accent-text)]"
+                      ? "px-6 pt-6 pb-2 md:px-10 md:pt-8 md:pb-3"
+                      : "min-h-[76px] md:min-h-[88px] px-6 md:px-8 py-5"
                   }`}
                 >
                   <div className="flex items-center gap-4 min-w-0">
                     {isOpen && (
                       <span
-                        className="h-2.5 w-2.5 rounded-full bg-[color:var(--color-accent)] shrink-0"
+                        className="h-2.5 w-2.5 rounded-full bg-[color:var(--nm-primary)] shrink-0"
                         aria-hidden="true"
                       />
                     )}
                     <span
                       className={`font-[family-name:var(--font-display)] font-bold uppercase tracking-[-0.02em] leading-tight text-[clamp(1.25rem,2.6vw,2rem)] ${
                         isOpen
-                          ? "text-[color:var(--color-canvas)]"
-                          : "text-[color:var(--color-ink)] group-hover:text-[color:var(--color-accent-text)]"
+                          ? "text-[color:var(--nm-ink-on-dark)]"
+                          : "text-[color:var(--nm-ink)] group-hover:text-[color:var(--nm-accent-text)]"
                       }`}
                     >
                       {item.title}
@@ -136,8 +148,8 @@ export function SkillsAccordionBlock({
                   <span
                     className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
                       isOpen
-                        ? "text-[color:var(--color-canvas)] hover:bg-white/10"
-                        : "text-[color:var(--color-ink)] group-hover:text-[color:var(--color-accent-text)] group-hover:rotate-90"
+                        ? "text-[color:var(--nm-ink-on-dark)] hover:bg-white/10"
+                        : "text-[color:var(--nm-ink)] group-hover:text-[color:var(--nm-accent-text)] group-hover:rotate-90"
                     }`}
                     aria-hidden="true"
                   >
@@ -155,23 +167,23 @@ export function SkillsAccordionBlock({
                   <div className="accordion-inner">
                     <div className="px-6 pb-7 pt-1 md:px-10 md:pb-9 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                       <div className="md:col-span-7 space-y-5">
-                        <p className="text-base leading-[1.6] text-[color:var(--color-muted-on-dark)] max-w-[52ch]">
+                        <p className="text-base leading-[1.6] text-[color:var(--nm-muted-on-dark)] max-w-[52ch]">
                           {item.summary}
                         </p>
-                        <ul className="space-y-2 text-sm text-[color:var(--color-canvas)]/92 list-none p-0 m-0">
+                        <ul className="space-y-2 text-sm text-[color:var(--nm-ink-on-dark)]/92 list-none p-0 m-0">
                           {item.details.map((d) => (
                             <li key={d} className="flex items-start gap-2.5">
                               <span
-                                className="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--color-accent)] shrink-0"
+                                className="mt-2 h-1.5 w-1.5 rounded-full bg-[color:var(--nm-primary)] shrink-0"
                                 aria-hidden="true"
                               />
                               <span>{d}</span>
                             </li>
                           ))}
                         </ul>
-                        <p className="pt-1 text-sm font-medium text-[color:var(--color-muted-on-dark)]">
+                        <p className="pt-1 text-sm font-medium text-[color:var(--nm-muted-on-dark)]">
                           Tools:{" "}
-                          <span className="text-[color:var(--color-canvas)]">{item.tools}</span>
+                          <span className="text-[color:var(--nm-ink-on-dark)]">{item.tools}</span>
                         </p>
                       </div>
                       <div className="md:col-span-5 flex md:justify-end">
@@ -185,6 +197,6 @@ export function SkillsAccordionBlock({
           })}
         </div>
       </div>
-    </section>
+    </SectionReveal>
   );
 }

@@ -115,6 +115,9 @@ export const blockConfigSchema = z.object({
   background: z.enum(["canvas", "surface", "subtle", "ink"]).default("canvas"),
   spacingTop: z.enum(["none", "sm", "md", "lg"]).default("md"),
   spacingBottom: z.enum(["none", "sm", "md", "lg"]).default("md"),
+  revealEnabled: z.boolean().default(true),
+  revealDurationMs: z.number().int().min(200).max(1200).default(600),
+  revealStyle: z.enum(["fade-up", "fade", "none"]).default("fade-up"),
 });
 
 // 13 Page Builder Block Types
@@ -261,6 +264,9 @@ export const galleryBlockSchema = blockConfigSchema.extend({
   type: z.literal("gallery"),
   data: z.object({
     heading: z.string().max(120).default(""),
+    autoplay: z.boolean().default(true),
+    intervalMs: z.number().int().min(1000).max(12000).default(2000),
+    transition: z.enum(["fade", "slide"]).default("fade"),
     images: z
       .array(
         z.object({
@@ -371,6 +377,9 @@ export const csGalleryBlockSchema = z.object({
   id: z.string().min(1).max(80),
   type: z.literal("gallery"),
   heading: z.string().max(120).default(""),
+  autoplay: z.boolean().default(true),
+  intervalMs: z.number().int().min(1000).max(12000).default(2000),
+  transition: z.enum(["fade", "slide"]).default("fade"),
   images: z
     .array(
       z.object({

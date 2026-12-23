@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { History, Plus, Save, Send, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, History, Plus, Save, Send, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { adminFetch } from "@/components/admin/AdminClientLib";
 import { ConfirmDialog, ToastBanner } from "@/components/admin/ConfirmDialog";
@@ -53,7 +53,15 @@ function newBlock(type: CaseStudyBlock["type"]): CaseStudyBlock {
     case "image":
       return { id, type, url: "/media/attendance-1.webp", alt: "Describe image", caption: "" };
     case "gallery":
-      return { id, type, heading: "", images: [{ url: "/media/attendance-1.webp", alt: "Slide 1", caption: "" }] };
+      return {
+        id,
+        type,
+        heading: "",
+        autoplay: true,
+        intervalMs: 2000,
+        transition: "fade",
+        images: [{ url: "/media/attendance-1.webp", alt: "Slide 1", caption: "" }],
+      };
     case "video":
       return { id, type, title: "Demo video", url: "https://www.youtube-nocookie.com/embed/", caption: "" };
     case "quote":
@@ -243,7 +251,7 @@ export default function AdminCaseStudiesPage() {
             type="button"
             data-selected={c.id === activeId}
             onClick={() => load(c.id)}
-            className="nm-chip h-9 px-4 text-xs font-semibold text-[#1d1d1f]"
+            className="nm-chip h-9 px-4 text-xs font-semibold"
           >
             {c.title} <span className="opacity-70">({c.status})</span>
           </button>
@@ -255,27 +263,27 @@ export default function AdminCaseStudiesPage() {
           <div className="xl:col-span-6 space-y-5">
             <div className="nm-card p-5 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Title</span>
                   <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Slug</span>
                   <input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Role</span>
                   <input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Year / Timeline</span>
                   <input value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value, timeline: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Tools (comma separated)</span>
                   <input value={toolsText} onChange={(e) => setToolsText(e.target.value)} className="nm-inset w-full h-10 px-3 text-sm" />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Card Layout</span>
                   <select value={form.cardLayout} onChange={(e) => setForm({ ...form, cardLayout: e.target.value as CaseStudyRow["cardLayout"] })} className="nm-inset w-full h-10 px-3 text-sm">
                     <option value="desktop">Desktop frame</option>
@@ -283,19 +291,19 @@ export default function AdminCaseStudiesPage() {
                     <option value="dual-phone">Dual mobile phones</option>
                   </select>
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Live URL</span>
                   <input value={form.liveUrl ?? ""} onChange={(e) => setForm({ ...form, liveUrl: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" placeholder="https://..." />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>GitHub / Repo URL</span>
                   <input value={form.repoUrl ?? ""} onChange={(e) => setForm({ ...form, repoUrl: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" placeholder="https://github.com/..." />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Figma URL</span>
                   <input value={form.figmaUrl ?? ""} onChange={(e) => setForm({ ...form, figmaUrl: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" placeholder="https://www.figma.com/..." />
                 </label>
-                <label className="text-xs font-semibold text-[#5c5c61] space-y-1">
+                <label className="text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                   <span>Schedule publish</span>
                   <div className="flex gap-2">
                     <input type="datetime-local" value={scheduledFor} onChange={(e) => setScheduledFor(e.target.value)} className="nm-inset flex-1 h-10 px-2 text-xs" />
@@ -306,26 +314,145 @@ export default function AdminCaseStudiesPage() {
                 </label>
               </div>
 
-              <label className="block text-xs font-semibold text-[#5c5c61] space-y-1">
+              <label className="block text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                 <span>One-line outcome</span>
                 <input value={form.outcomeSummary} onChange={(e) => setForm({ ...form, outcomeSummary: e.target.value })} className="nm-inset w-full h-10 px-3 text-sm" />
               </label>
 
-              <label className="block text-xs font-semibold text-[#5c5c61] space-y-1">
+              <label className="block text-xs font-semibold text-[color:var(--nm-muted)] space-y-1">
                 <span>Overview</span>
                 <textarea rows={2} value={form.overview} onChange={(e) => setForm({ ...form, overview: e.target.value })} className="nm-inset w-full p-3 text-sm" />
               </label>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1d1d1f]">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-[color:var(--nm-ink)]">
                   <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} />
                   Show on Home Selected Work grid
                 </label>
-                <button type="button" onClick={() => setConfirmDelete(true)} className="nm-btn h-9 px-3 text-xs text-red-700 inline-flex items-center gap-1">
+                <button type="button" onClick={() => setConfirmDelete(true)} className="nm-btn h-9 px-3 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center gap-1">
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </button>
               </div>
             </div>
+
+            {(() => {
+              let parsed: CaseStudyBlock[] = [];
+              try {
+                const candidate = JSON.parse(blocksText);
+                if (Array.isArray(candidate)) parsed = candidate;
+              } catch {
+                return null;
+              }
+              const galleries = parsed
+                .map((b, blockIdx) => ({ b, blockIdx }))
+                .filter((x): x is { b: Extract<CaseStudyBlock, { type: "gallery" }>; blockIdx: number } => x.b.type === "gallery");
+              if (galleries.length === 0) return null;
+              const patchGallery = (
+                blockIdx: number,
+                fn: (g: Extract<CaseStudyBlock, { type: "gallery" }>) => Extract<CaseStudyBlock, { type: "gallery" }>
+              ) => {
+                const next = parsed.map((b, idx) =>
+                  idx === blockIdx && b.type === "gallery" ? fn(b) : b
+                );
+                setBlocksText(JSON.stringify(next, null, 2));
+              };
+              return (
+                <div className="nm-card p-5 space-y-4">
+                  <h2 className="font-[family-name:var(--font-display)] text-base font-bold">
+                    Gallery Carousel Controls
+                  </h2>
+                  {galleries.map(({ b, blockIdx }) => (
+                    <div key={b.id} className="nm-card-pressed p-4 rounded-[18px] space-y-3">
+                      <p className="text-xs font-bold text-[color:var(--nm-ink)]">
+                        {b.heading || `Gallery #${blockIdx + 1}`}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold pb-2">
+                          <input
+                            type="checkbox"
+                            checked={b.autoplay !== false}
+                            onChange={(e) => patchGallery(blockIdx, (g) => ({ ...g, autoplay: e.target.checked }))}
+                          />
+                          Autoplay
+                        </label>
+                        <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                          <span>Interval (ms)</span>
+                          <input
+                            type="number"
+                            min={1000}
+                            max={12000}
+                            step={500}
+                            value={b.intervalMs ?? 2000}
+                            onChange={(e) =>
+                              patchGallery(blockIdx, (g) => ({
+                                ...g,
+                                intervalMs: Math.max(1000, Math.min(12000, Number(e.target.value) || 2000)),
+                              }))
+                            }
+                            className="nm-inset w-full h-9 px-3 text-xs tabular-nums"
+                          />
+                        </label>
+                        <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                          <span>Transition</span>
+                          <select
+                            value={b.transition ?? "fade"}
+                            onChange={(e) =>
+                              patchGallery(blockIdx, (g) => ({
+                                ...g,
+                                transition: e.target.value as "fade" | "slide",
+                              }))
+                            }
+                            className="nm-inset w-full h-9 px-2 text-xs"
+                          >
+                            <option value="fade">Cross-fade</option>
+                            <option value="slide">Slide</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div className="space-y-1.5">
+                        {b.images.map((img, i) => (
+                          <div key={`${img.url}-${i}`} className="flex items-center gap-2 text-xs">
+                            <span className="nm-card flex-1 px-3 py-1.5 rounded-full truncate">
+                              {i + 1}. {img.caption || img.alt || img.url}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              aria-label={`Move slide ${i + 1} up`}
+                              onClick={() =>
+                                patchGallery(blockIdx, (g) => {
+                                  const imgs = [...g.images];
+                                  [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]];
+                                  return { ...g, images: imgs };
+                                })
+                              }
+                              className="nm-btn h-8 w-8 inline-flex items-center justify-center"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={i === b.images.length - 1}
+                              aria-label={`Move slide ${i + 1} down`}
+                              onClick={() =>
+                                patchGallery(blockIdx, (g) => {
+                                  const imgs = [...g.images];
+                                  [imgs[i + 1], imgs[i]] = [imgs[i], imgs[i + 1]];
+                                  return { ...g, images: imgs };
+                                })
+                              }
+                              className="nm-btn h-8 w-8 inline-flex items-center justify-center"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
 
             <div className="nm-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

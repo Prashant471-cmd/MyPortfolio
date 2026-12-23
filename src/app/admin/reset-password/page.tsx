@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { adminFetch } from "@/components/admin/AdminClientLib";
 import { ToastBanner } from "@/components/admin/ConfirmDialog";
+import { ThemeToggle } from "@/components/soft-ui/ThemeToggle";
 
 function ResetForm() {
   const params = useSearchParams();
@@ -59,7 +60,7 @@ function ResetForm() {
         </button>
       </form>
       <div className="text-center">
-        <Link href="/admin/login" className="text-xs font-semibold text-[#b9380c] hover:underline">
+        <Link href="/admin/login" className="text-xs font-semibold text-[color:var(--nm-accent-text)] hover:underline">
           Back to login
         </Link>
       </div>
@@ -69,7 +70,10 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeToggle />
+      </div>
       <Suspense fallback={<div className="nm-card p-6 text-sm">Loading...</div>}>
         <ResetForm />
       </Suspense>

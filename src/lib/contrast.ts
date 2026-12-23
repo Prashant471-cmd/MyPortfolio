@@ -54,8 +54,8 @@ export function evaluateThemeContrast(
   ];
 
   return pairs.map(([id, label, fgKey, bgKey]) => {
-    const fg = colors[fgKey] ?? "#1D1D1F";
-    const bg = colors[bgKey] ?? "#F5F5F7";
+    const fg = colors[fgKey] ?? "#2C2926";
+    const bg = colors[bgKey] ?? "#E7E4DD";
     const ratio = contrastRatio(fg, bg);
     return {
       id,

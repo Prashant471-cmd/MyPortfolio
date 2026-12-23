@@ -81,7 +81,7 @@ export default function AdminSettingsPage() {
       {toast && <ToastBanner tone={toast.tone} message={toast.msg} onDismiss={() => setToast(null)} />}
 
       {settings && (
-        <div className="nm-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="nm-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {(
             [
               ["siteName", "Site Name / Default Title"],
@@ -99,7 +99,7 @@ export default function AdminSettingsPage() {
               ["copyrightText", "Footer Copyright"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+            <label key={key} className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
               <span>{label}</span>
               <input
                 value={String(settings[key] ?? "")}
@@ -109,7 +109,7 @@ export default function AdminSettingsPage() {
             </label>
           ))}
 
-          <label className="inline-flex items-center gap-2 text-sm font-semibold text-[#1d1d1f] pt-4">
+          <label className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--nm-ink)] pt-4">
             <input
               type="checkbox"
               checked={settings.availabilityEnabled}
@@ -120,7 +120,7 @@ export default function AdminSettingsPage() {
             Show availability badge
           </label>
 
-          <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-[#5c5c61]">
+          <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
             <span>robots.txt</span>
             <textarea
               rows={4}
@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
         </div>
 
         {redirects.length === 0 ? (
-          <p className="text-sm text-[#5c5c61]">No redirects configured.</p>
+          <p className="text-sm text-[color:var(--nm-muted)]">No redirects configured.</p>
         ) : (
           <div className="space-y-2.5">
             {redirects.map((r, idx) => (
@@ -193,7 +193,7 @@ export default function AdminSettingsPage() {
                   type="button"
                   aria-label="Delete redirect"
                   onClick={() => setRedirects(redirects.filter((_, i) => i !== idx))}
-                  className="sm:col-span-2 nm-btn h-9 px-2 text-xs text-red-700 inline-flex items-center justify-center gap-1"
+          className="sm:col-span-2 nm-btn h-9 px-2 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center justify-center gap-1"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Remove
                 </button>

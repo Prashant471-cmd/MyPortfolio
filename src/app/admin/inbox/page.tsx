@@ -72,7 +72,7 @@ export default function AdminInboxPage() {
             aria-selected={filter === tab}
             data-active={filter === tab}
             onClick={() => setFilter(tab)}
-            className="nm-tab h-9 px-4 rounded-full text-xs font-semibold capitalize text-[#1d1d1f]"
+            className="nm-tab h-9 px-4 rounded-full text-xs font-semibold capitalize"
           >
             {tab}
           </button>
@@ -80,7 +80,7 @@ export default function AdminInboxPage() {
       </div>
 
       {shown.length === 0 ? (
-        <div className="nm-card p-10 text-center text-sm text-[#5c5c61]">
+        <div className="nm-card-pressed p-10 text-center text-sm text-[color:var(--nm-muted)]">
           No messages in this view yet.
         </div>
       ) : (
@@ -89,18 +89,18 @@ export default function AdminInboxPage() {
             <div key={m.id} className="nm-card p-5 md:p-6 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-[family-name:var(--font-display)] text-lg font-bold text-[#1d1d1f]">
+                  <p className="font-[family-name:var(--font-display)] text-lg font-bold text-[color:var(--nm-ink)]">
                     {m.subject || "Contact message"}
                   </p>
-                  <p className="text-sm text-[#5c5c61]">
+                  <p className="text-sm text-[color:var(--nm-muted)]">
                     {m.name} &lt;{m.email}&gt; · {new Date(m.createdAt).toLocaleString()}
                   </p>
                 </div>
-                <span className="nm-chip px-3 py-1 text-xs font-bold uppercase text-[#b9380c]">
+                <span className="nm-chip px-3 py-1 text-xs font-bold uppercase text-[color:var(--nm-accent-text)]">
                   {m.status}
                 </span>
               </div>
-              <p className="nm-inset p-4 text-sm leading-relaxed whitespace-pre-wrap text-[#1d1d1f]">
+              <p className="nm-inset p-4 text-sm leading-relaxed whitespace-pre-wrap text-[color:var(--nm-ink)]">
                 {m.body}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -125,7 +125,7 @@ export default function AdminInboxPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteId(m.id)}
-                  className="nm-btn h-9 px-4 text-xs text-red-700 inline-flex items-center gap-1.5"
+                  className="nm-btn h-9 px-4 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center gap-1.5"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Delete
                 </button>

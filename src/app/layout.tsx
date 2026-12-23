@@ -3,7 +3,7 @@ import { getPublicSettings, getPublicTheme } from "@/lib/content";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#f5f5f7",
+  themeColor: "#e7e4dd",
   width: "device-width",
   initialScale: 1,
 };
@@ -69,8 +69,10 @@ function buildThemeCssVars(theme: Awaited<ReturnType<typeof getPublicTheme>>): s
   if (/^\d{3,4}px$/.test(theme.containerMax)) {
     entries.push(`--container-max: ${theme.containerMax};`);
   }
-  return `:root { ${entries.join(" ")} }`;
+  return `html:not([data-theme="dark"]) { ${entries.join(" ")} }`;
 }
+
+const themeBootScript = `(function(){try{var t=localStorage.getItem("pd-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();`;
 
 export default async function RootLayout({
   children,
@@ -89,8 +91,9 @@ export default async function RootLayout({
   const themeVarsCss = buildThemeCssVars(theme);
 
   return (
-    <html lang={settings.language || "en"}>
+    <html lang={settings.language || "en"} data-theme="light" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={fontHref} rel="stylesheet" />

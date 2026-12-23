@@ -2,20 +2,20 @@ import type { PageBlock, CaseStudyBlock } from "@/lib/validators/blocks";
 
 export const DEFAULT_THEME_TOKENS = {
   colors: {
-    "--color-ink": "#1D1D1F",
-    "--color-ink-hover": "#303034",
-    "--color-canvas": "#F5F5F7",
-    "--color-surface": "#FFFFFF",
-    "--color-surface-subtle": "#EAEAEF",
-    "--color-grey": "#AAAAAA",
-    "--color-border": "#D2D2D7",
-    "--color-muted": "#5C5C61",
-    "--color-muted-on-dark": "#C4C4C8",
+    "--color-ink": "#2C2926",
+    "--color-ink-hover": "#3C3834",
+    "--color-canvas": "#E7E4DD",
+    "--color-surface": "#EFEAE2",
+    "--color-surface-subtle": "#E0DCD3",
+    "--color-grey": "#A7A197",
+    "--color-border": "#D4CFC5",
+    "--color-muted": "#56514B",
+    "--color-muted-on-dark": "#BFB8AD",
     "--color-accent": "#F97316",
-    "--color-accent-text": "#B9380C",
+    "--color-accent-text": "#A8320A",
     "--color-accent-on-dark": "#FB923C",
     "--color-status-ok": "#15803D",
-    "--color-status-bg": "#ECFDF5",
+    "--color-status-bg": "#ABD8C1",
   },
   fonts: {
     display: "Archivo" as const,
@@ -42,29 +42,29 @@ export const DEFAULT_THEME_TOKENS = {
     "--space-9": "128px",
   },
   radii: {
-    "--radius-sm": "8px",
-    "--radius-md": "12px",
-    "--radius-lg": "16px",
+    "--radius-sm": "10px",
+    "--radius-md": "16px",
+    "--radius-lg": "22px",
     "--radius-pill": "9999px",
   },
   shadows: {
     "--shadow-xs":
-      "0 1px 2px rgba(29, 29, 31, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
+      "3px 3px 6px rgba(110, 102, 88, 0.28), -3px -3px 6px rgba(255, 253, 248, 0.80)",
     "--shadow-sm":
-      "0 1px 2px rgba(29, 29, 31, 0.04), 0 6px 18px rgba(29, 29, 31, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+      "3px 3px 6px rgba(110, 102, 88, 0.28), -3px -3px 6px rgba(255, 253, 248, 0.80)",
     "--shadow-md":
-      "0 2px 6px rgba(29, 29, 31, 0.05), 0 14px 32px rgba(29, 29, 31, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)",
+      "6px 6px 13px rgba(110, 102, 88, 0.28), -6px -6px 13px rgba(255, 253, 248, 0.80)",
     "--shadow-frame":
-      "0 1px 3px rgba(29, 29, 31, 0.04), 0 12px 30px rgba(29, 29, 31, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.78)",
+      "10px 10px 22px rgba(110, 102, 88, 0.28), -9px -9px 20px rgba(255, 254, 250, 0.94)",
     "--shadow-frame-hover":
-      "0 4px 12px rgba(29, 29, 31, 0.06), 0 22px 44px rgba(29, 29, 31, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.88)",
+      "14px 14px 28px rgba(88, 80, 66, 0.36), -12px -12px 24px rgba(255, 254, 250, 0.94)",
     "--shadow-dark-pill":
-      "0 1px 2px rgba(29, 29, 31, 0.18), 0 10px 26px rgba(29, 29, 31, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15)",
+      "12px 14px 28px rgba(40, 36, 30, 0.28), -8px -8px 20px rgba(255, 253, 248, 0.80)",
     "--shadow-dark-pill-hover":
-      "0 3px 8px rgba(29, 29, 31, 0.22), 0 14px 32px rgba(29, 29, 31, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
+      "14px 16px 32px rgba(40, 36, 30, 0.34), -8px -8px 22px rgba(255, 253, 248, 0.80)",
     "--shadow-dark-slab":
-      "0 4px 14px rgba(29, 29, 31, 0.12), 0 26px 58px rgba(29, 29, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-    "--shadow-float": "0 24px 48px rgba(0, 0, 0, 0.36)",
+      "12px 14px 28px rgba(40, 36, 30, 0.28), -8px -8px 20px rgba(255, 253, 248, 0.80)",
+    "--shadow-float": "0 22px 44px rgba(0, 0, 0, 0.32)",
   },
   containerMax: "1280px",
   customCssRaw: "",
@@ -174,6 +174,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "canvas",
     spacingTop: "md",
     spacingBottom: "none",
+    revealEnabled: false,
+    revealDurationMs: 600,
+    revealStyle: "none",
     data: {
       firstName: "PRASHANT",
       lastName: "DEUJA",
@@ -196,6 +199,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "canvas",
     spacingTop: "md",
     spacingBottom: "md",
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up",
     data: {
       heading: "Selected work",
       subtitle:
@@ -212,6 +218,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "subtle",
     spacingTop: "md",
     spacingBottom: "md",
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up",
     data: {
       heading: "Skills & process",
       subtitle:
@@ -292,6 +301,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "canvas",
     spacingTop: "md",
     spacingBottom: "md",
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up",
     data: {
       heading: "About & journey",
       lead: "Mobile-first, accessible interfaces from research to React.",
@@ -354,6 +366,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "subtle",
     spacingTop: "lg",
     spacingBottom: "lg",
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up",
     data: {
       showAvailability: true,
       heading: "Have a role or project in mind?",
@@ -372,6 +387,9 @@ export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
     background: "canvas",
     spacingTop: "md",
     spacingBottom: "lg",
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up",
     data: {
       heading: "Send a message",
       subtitle:
@@ -436,6 +454,9 @@ export const DEFAULT_CASE_STUDIES: SeedCaseStudy[] = [
         id: "att-gallery",
         type: "gallery",
         heading: "",
+        autoplay: true,
+        intervalMs: 2000,
+        transition: "fade",
         images: [
           {
             url: "/media/attendance-1.webp",
@@ -538,6 +559,9 @@ export const DEFAULT_CASE_STUDIES: SeedCaseStudy[] = [
         id: "mw-gallery",
         type: "gallery",
         heading: "",
+        autoplay: true,
+        intervalMs: 2000,
+        transition: "fade",
         images: [
           {
             url: "/media/webapp-1.webp",
@@ -633,6 +657,9 @@ export const DEFAULT_CASE_STUDIES: SeedCaseStudy[] = [
         id: "cm-gallery",
         type: "gallery",
         heading: "",
+        autoplay: true,
+        intervalMs: 2000,
+        transition: "fade",
         images: [
           {
             url: "/media/courier-2.webp",
@@ -719,6 +746,9 @@ export const DEFAULT_CASE_STUDIES: SeedCaseStudy[] = [
         id: "mm-gallery",
         type: "gallery",
         heading: "",
+        autoplay: true,
+        intervalMs: 2000,
+        transition: "fade",
         images: [
           {
             url: "/media/music-1.webp",

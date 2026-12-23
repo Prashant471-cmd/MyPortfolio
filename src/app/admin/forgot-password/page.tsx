@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { adminFetch } from "@/components/admin/AdminClientLib";
 import { ToastBanner } from "@/components/admin/ConfirmDialog";
+import { ThemeToggle } from "@/components/soft-ui/ThemeToggle";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -29,16 +30,19 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+      <div className="fixed top-5 right-5 z-20">
+        <ThemeToggle />
+      </div>
       <div className="nm-card-elevated w-full max-w-md p-8 space-y-6">
         <div className="text-center space-y-2">
           <div className="mx-auto nm-card h-12 w-12 flex items-center justify-center">
-            <Mail className="h-5 w-5 text-[#b9380c]" />
+            <Mail className="h-5 w-5 text-[color:var(--nm-accent-text)]" />
           </div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-black">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-black text-[color:var(--nm-ink)]">
             Reset Password
           </h1>
-          <p className="text-sm text-[#5c5c61]">
+          <p className="text-sm text-[color:var(--nm-muted)]">
             We&apos;ll email you a single-use reset link valid for 15 minutes.
           </p>
         </div>
@@ -62,7 +66,7 @@ export default function ForgotPasswordPage() {
         </form>
 
         <div className="text-center">
-          <Link href="/admin/login" className="text-xs font-semibold text-[#b9380c] hover:underline">
+          <Link href="/admin/login" className="text-xs font-semibold text-[color:var(--nm-accent-text)] hover:underline">
             Back to login
           </Link>
         </div>

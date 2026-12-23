@@ -19,6 +19,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  ArrowDown,
+  ArrowUp,
   Copy,
   Eye,
   EyeOff,
@@ -84,6 +86,9 @@ function createDefaultBlock(type: PageBlock["type"]): PageBlock {
     background: "canvas" as const,
     spacingTop: "md" as const,
     spacingBottom: "md" as const,
+    revealEnabled: true,
+    revealDurationMs: 600,
+    revealStyle: "fade-up" as const,
   };
   switch (type) {
     case "hero":
@@ -132,7 +137,17 @@ function createDefaultBlock(type: PageBlock["type"]): PageBlock {
     case "logos_clients":
       return { ...base, type, data: { heading: "Worked with", items: [{ name: "Organization", logoUrl: "", href: null }] } };
     case "gallery":
-      return { ...base, type, data: { heading: "Gallery", images: [{ url: "/media/attendance-1.webp", alt: "Screenshot", caption: "" }] } };
+      return {
+        ...base,
+        type,
+        data: {
+          heading: "Gallery",
+          autoplay: true,
+          intervalMs: 2000,
+          transition: "fade",
+          images: [{ url: "/media/attendance-1.webp", alt: "Screenshot", caption: "" }],
+        },
+      };
     case "rich_text":
       return { ...base, type, data: { heading: "Section heading", html: "<p>Write sanitized rich text here.</p>" } };
     case "cta":
@@ -187,8 +202,8 @@ function SortableBlockCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={`nm-card p-3 flex items-center gap-2 transition-all ${
-        selected ? "ring-2 ring-[#f97316]/60" : ""
+      className={`p-3 flex items-center gap-2 transition-all rounded-[20px] ${
+        selected ? "nm-card-elevated" : "nm-card"
       } ${!block.visible ? "opacity-60" : ""}`}
     >
       <button
@@ -198,15 +213,18 @@ function SortableBlockCard({
         aria-label={`Reorder ${block.type} block`}
         className="nm-btn h-8 w-8 inline-flex items-center justify-center shrink-0 cursor-grab active:cursor-grabbing"
       >
-        <GripVertical className="h-4 w-4 text-[#5c5c61]" />
+        <GripVertical className="h-4 w-4 text-[color:var(--nm-muted)]" />
       </button>
 
-      <button type="button" onClick={onSelect} className="flex-1 text-left min-w-0">
-        <p className="text-sm font-bold text-[#1d1d1f] truncate capitalize">
-          {block.type.replace(/_/g, " ")}
+      <button type="button" onClick={onSelect} className="flex-1 text-left min-w-0 bg-transparent border-0 cursor-pointer">
+        <p className="text-sm font-bold text-[color:var(--nm-ink)] truncate capitalize flex items-center gap-2">
+          {selected && (
+            <span className="h-2 w-2 rounded-full bg-[color:var(--nm-primary)] shrink-0" aria-hidden="true" />
+          )}
+          <span>{block.type.replace(/_/g, " ")}</span>
         </p>
-        <p className="text-xs text-[#5c5c61] truncate">
-          {block.background} · {block.variant}
+        <p className="text-xs text-[color:var(--nm-muted)] truncate">
+          {block.background} · {block.variant} · {block.revealEnabled === false ? "static" : block.revealStyle ?? "fade-up"}
         </p>
       </button>
 
@@ -230,7 +248,7 @@ function SortableBlockCard({
         type="button"
         onClick={onDelete}
         aria-label="Delete block"
-        className="nm-btn h-8 w-8 inline-flex items-center justify-center text-red-700"
+        className="nm-btn h-8 w-8 inline-flex items-center justify-center text-[color:var(--nm-error-ink)]"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -511,7 +529,7 @@ export default function AdminPagesPage() {
               type="button"
               data-selected={p.id === activeId}
               onClick={() => loadPages(p.id)}
-              className="nm-chip h-9 px-4 text-sm font-semibold text-[#1d1d1f] transition-all"
+              className="nm-chip h-9 px-4 text-sm font-semibold transition-all"
             >
               {p.title} <span className="opacity-70 text-xs">({p.status})</span>
             </button>
@@ -546,7 +564,7 @@ export default function AdminPagesPage() {
             {/* Page metadata + schedule */}
             <div className="nm-card p-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Page Title</span>
                   <input
                     value={title}
@@ -557,7 +575,7 @@ export default function AdminPagesPage() {
                     className="nm-inset w-full h-10 px-3 text-sm"
                   />
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Slug</span>
                   <input
                     value={slug}
@@ -569,7 +587,7 @@ export default function AdminPagesPage() {
                     className="nm-inset w-full h-10 px-3 text-sm disabled:opacity-60"
                   />
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>SEO Title</span>
                   <input
                     value={seoTitle}
@@ -580,7 +598,7 @@ export default function AdminPagesPage() {
                     className="nm-inset w-full h-10 px-3 text-sm"
                   />
                 </label>
-                <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Schedule publish</span>
                   <div className="flex gap-2">
                     <input
@@ -600,7 +618,7 @@ export default function AdminPagesPage() {
                   </div>
                 </label>
               </div>
-              <label className="block space-y-1 text-xs font-semibold text-[#5c5c61]">
+              <label className="block space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                 <span>SEO Description</span>
                 <textarea
                   rows={2}
@@ -696,7 +714,7 @@ export default function AdminPagesPage() {
                 </h2>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                     <span>Variant</span>
                     <select
                       value={selectedBlock.variant}
@@ -714,7 +732,7 @@ export default function AdminPagesPage() {
                       <option value="compact">Compact</option>
                     </select>
                   </label>
-                  <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                     <span>Background</span>
                     <select
                       value={selectedBlock.background}
@@ -732,7 +750,7 @@ export default function AdminPagesPage() {
                       <option value="ink">Ink Dark</option>
                     </select>
                   </label>
-                  <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                     <span>Top space</span>
                     <select
                       value={selectedBlock.spacingTop}
@@ -750,7 +768,7 @@ export default function AdminPagesPage() {
                       <option value="lg">Large</option>
                     </select>
                   </label>
-                  <label className="space-y-1 text-xs font-semibold text-[#5c5c61]">
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                     <span>Bottom space</span>
                     <select
                       value={selectedBlock.spacingBottom}
@@ -770,8 +788,164 @@ export default function AdminPagesPage() {
                   </label>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 nm-card-pressed p-4 rounded-[18px]">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[color:var(--nm-ink)]">
+                    <input
+                      type="checkbox"
+                      checked={selectedBlock.revealEnabled !== false}
+                      onChange={(e) =>
+                        updateSelectedBlock((b) => ({ ...b, revealEnabled: e.target.checked }))
+                      }
+                    />
+                    Scroll fade reveal
+                  </label>
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                    <span>Reveal style</span>
+                    <select
+                      value={selectedBlock.revealStyle ?? "fade-up"}
+                      onChange={(e) =>
+                        updateSelectedBlock((b) => ({
+                          ...b,
+                          revealStyle: e.target.value as PageBlock["revealStyle"],
+                        }))
+                      }
+                      className="nm-inset w-full h-9 px-2 text-xs"
+                    >
+                      <option value="fade-up">Fade + lift</option>
+                      <option value="fade">Fade only</option>
+                      <option value="none">None</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                    <span>Duration ({selectedBlock.revealDurationMs ?? 600}ms)</span>
+                    <input
+                      type="range"
+                      min={200}
+                      max={1200}
+                      step={50}
+                      value={selectedBlock.revealDurationMs ?? 600}
+                      onChange={(e) =>
+                        updateSelectedBlock((b) => ({
+                          ...b,
+                          revealDurationMs: Number(e.target.value),
+                        }))
+                      }
+                      className="w-full"
+                    />
+                  </label>
+                </div>
+
+                {selectedBlock.type === "gallery" && (
+                  <div className="nm-card-pressed p-4 rounded-[18px] space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[color:var(--nm-muted)]">
+                      Carousel Controls (Pill-Dot Indicator)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-[color:var(--nm-ink)] pb-2">
+                        <input
+                          type="checkbox"
+                          checked={selectedBlock.data.autoplay !== false}
+                          onChange={(e) =>
+                            updateSelectedBlock((b) =>
+                              b.type === "gallery"
+                                ? { ...b, data: { ...b.data, autoplay: e.target.checked } }
+                                : b
+                            )
+                          }
+                        />
+                        Autoplay
+                      </label>
+                      <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                        <span>Interval (ms)</span>
+                        <input
+                          type="number"
+                          min={1000}
+                          max={12000}
+                          step={500}
+                          value={selectedBlock.data.intervalMs ?? 2000}
+                          onChange={(e) =>
+                            updateSelectedBlock((b) =>
+                              b.type === "gallery"
+                                ? {
+                                    ...b,
+                                    data: {
+                                      ...b.data,
+                                      intervalMs: Math.max(1000, Math.min(12000, Number(e.target.value) || 2000)),
+                                    },
+                                  }
+                                : b
+                            )
+                          }
+                          className="nm-inset w-full h-9 px-3 text-xs tabular-nums"
+                        />
+                      </label>
+                      <label className="space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
+                        <span>Transition</span>
+                        <select
+                          value={selectedBlock.data.transition ?? "fade"}
+                          onChange={(e) =>
+                            updateSelectedBlock((b) =>
+                              b.type === "gallery"
+                                ? { ...b, data: { ...b.data, transition: e.target.value as "fade" | "slide" } }
+                                : b
+                            )
+                          }
+                          className="nm-inset w-full h-9 px-2 text-xs"
+                        >
+                          <option value="fade">Cross-fade</option>
+                          <option value="slide">Slide</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold text-[color:var(--nm-muted)]">
+                        Slide order ({selectedBlock.data.images.length})
+                      </p>
+                      {selectedBlock.data.images.map((img, i) => (
+                        <div key={`${img.url}-${i}`} className="flex items-center gap-2 text-xs">
+                          <span className="nm-card flex-1 px-3 py-1.5 rounded-full truncate">
+                            {i + 1}. {img.caption || img.alt || img.url}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={i === 0}
+                            aria-label={`Move slide ${i + 1} up`}
+                            onClick={() =>
+                              updateSelectedBlock((b) => {
+                                if (b.type !== "gallery" || i === 0) return b;
+                                const next = [...b.data.images];
+                                [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                                return { ...b, data: { ...b.data, images: next } };
+                              })
+                            }
+                            className="nm-btn h-8 w-8 inline-flex items-center justify-center"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={i === selectedBlock.data.images.length - 1}
+                            aria-label={`Move slide ${i + 1} down`}
+                            onClick={() =>
+                              updateSelectedBlock((b) => {
+                                if (b.type !== "gallery" || i >= b.data.images.length - 1) return b;
+                                const next = [...b.data.images];
+                                [next[i + 1], next[i]] = [next[i], next[i + 1]];
+                                return { ...b, data: { ...b.data, images: next } };
+                              })
+                            }
+                            className="nm-btn h-8 w-8 inline-flex items-center justify-center"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Friendly field inputs for common fields + structured JSON editor for nested lists */}
-                <label className="block space-y-1 text-xs font-semibold text-[#5c5c61]">
+                <label className="block space-y-1 text-xs font-semibold text-[color:var(--nm-muted)]">
                   <span>Block Content (JSON — validated &amp; sanitized server-side)</span>
                   <textarea
                     rows={12}

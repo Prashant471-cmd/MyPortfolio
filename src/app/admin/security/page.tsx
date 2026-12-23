@@ -87,13 +87,13 @@ export default function AdminSecurityPage() {
       <div className="nm-card p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="nm-card h-11 w-11 flex items-center justify-center shrink-0">
-            <ShieldCheck className="h-5 w-5 text-[#b9380c]" />
+            <ShieldCheck className="h-5 w-5 text-[color:var(--nm-accent-text)]" />
           </div>
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">
               Active Sessions &amp; 2FA
             </h2>
-            <p className="text-sm text-[#5c5c61]">
+            <p className="text-sm text-[color:var(--nm-muted)]">
               PBKDF2-SHA256 password hashing (100,000 rounds via Web Crypto), mandatory RFC 6238 TOTP 2FA, HttpOnly SameSite=Lax cookies, and 12h idle / 7d absolute session expiry are enforced on every request.
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function AdminSecurityPage() {
         <button
           type="button"
           onClick={() => setLogoutAllOpen(true)}
-          className="nm-btn h-11 px-5 text-sm text-red-700 inline-flex items-center gap-2"
+          className="nm-btn h-11 px-5 text-sm text-[color:var(--nm-error-ink)] inline-flex items-center gap-2"
         >
           <LogOut className="h-4 w-4" /> Log out everywhere
         </button>
@@ -130,17 +130,17 @@ export default function AdminSecurityPage() {
             {users.map((u) => (
               <li key={u.id} className="nm-inset p-4 flex flex-wrap items-center justify-between gap-3 rounded-xl">
                 <div>
-                  <p className="text-sm font-bold text-[#1d1d1f]">
-                    {u.name} <span className="text-xs font-normal text-[#5c5c61]">({u.email})</span>
+                  <p className="text-sm font-bold text-[color:var(--nm-ink)]">
+                    {u.name} <span className="text-xs font-normal text-[color:var(--nm-muted)]">({u.email})</span>
                   </p>
-                  <p className="text-xs text-[#5c5c61]">
+                  <p className="text-xs text-[color:var(--nm-muted)]">
                     Role: <strong>{u.role}</strong> · 2FA: {u.twoFactorEnabled ? "Enabled" : "Pending first login"}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => deleteUser(u.id)}
-                  className="nm-btn h-9 px-3 text-xs text-red-700 inline-flex items-center gap-1"
+                  className="nm-btn h-9 px-3 text-xs text-[color:var(--nm-error-ink)] inline-flex items-center gap-1"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Remove
                 </button>

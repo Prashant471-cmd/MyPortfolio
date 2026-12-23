@@ -17,9 +17,11 @@ import {
   Palette,
   Settings,
   ShieldCheck,
+  Sparkles,
   X,
 } from "lucide-react";
 import { adminFetch, setCsrfToken } from "./AdminClientLib";
+import { ThemeToggle } from "@/components/soft-ui/ThemeToggle";
 
 interface AdminUser {
   id: string;
@@ -96,7 +98,7 @@ export function AdminShell({
   if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="nm-card px-8 py-6 text-sm font-semibold text-[#5c5c61]">
+        <div className="nm-card px-8 py-6 text-sm font-semibold text-[color:var(--nm-muted)]">
           Verifying secure session...
         </div>
       </div>
@@ -108,10 +110,10 @@ export function AdminShell({
   const SidebarBody = (
     <div className="flex flex-col h-full gap-6 p-5">
       <div className="flex items-center justify-between">
-        <Link href="/admin" className="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-xl font-black tracking-[-0.04em]">
+        <Link href="/admin" className="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-xl font-black tracking-[-0.04em] text-[color:var(--nm-ink)]">
           <span>PD</span>
-          <span className="h-2.5 w-2.5 rounded-full bg-[#f97316]" aria-hidden="true" />
-          <span className="ml-1 text-xs font-semibold text-[#5c5c61] font-[family-name:var(--font-sans)]">
+          <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--nm-primary)]" aria-hidden="true" />
+          <span className="ml-1 text-xs font-semibold text-[color:var(--nm-muted)] font-[family-name:var(--font-sans)]">
             Studio
           </span>
         </Link>
@@ -139,9 +141,7 @@ export function AdminShell({
               onClick={() => setDrawerOpen(false)}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 h-11 px-4 rounded-full text-sm font-semibold transition-all ${
-                active
-                  ? "nm-tab text-white"
-                  : "text-[#1d1d1f] hover:bg-white/60"
+                active ? "nm-tab" : "nm-btn-ghost"
               }`}
               data-active={active}
             >
@@ -152,11 +152,11 @@ export function AdminShell({
         })}
       </nav>
 
-      <div className="nm-card p-4 space-y-3">
+      <div className="nm-card-pressed p-4 space-y-3">
         <div className="space-y-0.5 min-w-0">
-          <p className="text-sm font-bold text-[#1d1d1f] truncate">{user.name}</p>
-          <p className="text-xs text-[#5c5c61] truncate">{user.email}</p>
-          <span className="inline-block mt-1 nm-chip px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#b9380c]">
+          <p className="text-sm font-bold text-[color:var(--nm-ink)] truncate">{user.name}</p>
+          <p className="text-xs text-[color:var(--nm-muted)] truncate">{user.email}</p>
+          <span className="inline-block mt-1 nm-chip px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[color:var(--nm-accent-text)]">
             {user.role}
           </span>
         </div>
@@ -166,8 +166,17 @@ export function AdminShell({
             target="_blank"
             className="nm-btn flex-1 h-9 px-3 inline-flex items-center justify-center gap-1.5 text-xs"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             Live site
+          </Link>
+          <Link
+            href="/styleguide"
+            target="_blank"
+            title="Design system styleguide"
+            aria-label="Open design system styleguide"
+            className="nm-btn h-9 w-9 inline-flex items-center justify-center"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <button
             type="button"
@@ -175,7 +184,7 @@ export function AdminShell({
             aria-label="Sign out"
             className="nm-btn h-9 w-9 inline-flex items-center justify-center"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -215,15 +224,18 @@ export function AdminShell({
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[-0.025em] text-[#1d1d1f] truncate">
+              <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[-0.025em] text-[color:var(--nm-ink)] truncate">
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-sm text-[#5c5c61] truncate">{subtitle}</p>
+                <p className="text-sm text-[color:var(--nm-muted)] truncate">{subtitle}</p>
               )}
             </div>
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {actions}
+            <ThemeToggle />
+          </div>
         </header>
 
         <main className="flex-1 min-w-0 space-y-6">{children}</main>

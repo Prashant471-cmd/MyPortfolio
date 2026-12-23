@@ -2,15 +2,23 @@
 
 import { useState } from "react";
 import { Check, Send } from "lucide-react";
+import { SectionReveal } from "@/components/soft-ui/SectionReveal";
+import { SoftAlert } from "@/components/soft-ui/overlays";
 
 export function ContactFormBlock({
   heading,
   subtitle,
   submitLabel,
+  revealEnabled = true,
+  revealDurationMs = 600,
+  revealStyle = "fade-up",
 }: {
   heading: string;
   subtitle: string;
   submitLabel: string;
+  revealEnabled?: boolean;
+  revealDurationMs?: number;
+  revealStyle?: "fade-up" | "fade" | "none";
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -49,21 +57,29 @@ export function ContactFormBlock({
   };
 
   return (
-    <section
+    <SectionReveal
       id="contact-form"
-      className="py-16 md:py-24 border-b border-[color:var(--stroke-divider)] scroll-mt-20"
+      enabled={revealEnabled}
+      durationMs={revealDurationMs}
+      style={revealStyle}
+      className="py-16 md:py-24 scroll-mt-20"
     >
       <div className="page-container max-w-[720px]">
-        <div className="space-y-2 mb-8">
+        <div className="space-y-2 mb-8" data-reveal-item style={{ ["--reveal-index" as string]: 0 }}>
           <h2 className="font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.75rem)] font-extrabold tracking-[-0.03em]">
             {heading}
           </h2>
           {subtitle && (
-            <p className="text-base text-[color:var(--color-muted)]">{subtitle}</p>
+            <p className="text-base text-[color:var(--nm-muted)]">{subtitle}</p>
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="surface-card rounded-[18px] p-6 md:p-8 space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          data-reveal-item
+          style={{ ["--reveal-index" as string]: 1 }}
+          className="nm-card rounded-[24px] p-6 md:p-9 space-y-5"
+        >
           {/* Honeypot field hidden from assistive tech & humans */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="contact-website">Leave blank</label>
@@ -79,7 +95,7 @@ export function ContactFormBlock({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label htmlFor="cf-name" className="text-sm font-semibold text-[color:var(--color-ink)]">
+              <label htmlFor="cf-name" className="text-sm font-semibold text-[color:var(--nm-ink)]">
                 Name
               </label>
               <input
@@ -88,11 +104,11 @@ export function ContactFormBlock({
                 minLength={2}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full h-11 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-canvas)] px-4 text-sm text-[color:var(--color-ink)]"
+                className="nm-inset w-full h-12 rounded-full px-5 text-sm text-[color:var(--nm-ink)]"
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="cf-email" className="text-sm font-semibold text-[color:var(--color-ink)]">
+              <label htmlFor="cf-email" className="text-sm font-semibold text-[color:var(--nm-ink)]">
                 Email
               </label>
               <input
@@ -101,25 +117,25 @@ export function ContactFormBlock({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-11 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-canvas)] px-4 text-sm text-[color:var(--color-ink)]"
+                className="nm-inset w-full h-12 rounded-full px-5 text-sm text-[color:var(--nm-ink)]"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="cf-subject" className="text-sm font-semibold text-[color:var(--color-ink)]">
+            <label htmlFor="cf-subject" className="text-sm font-semibold text-[color:var(--nm-ink)]">
               Subject (optional)
             </label>
             <input
               id="cf-subject"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full h-11 rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-canvas)] px-4 text-sm text-[color:var(--color-ink)]"
+              className="nm-inset w-full h-12 rounded-full px-5 text-sm text-[color:var(--nm-ink)]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="cf-body" className="text-sm font-semibold text-[color:var(--color-ink)]">
+            <label htmlFor="cf-body" className="text-sm font-semibold text-[color:var(--nm-ink)]">
               Message
             </label>
             <textarea
@@ -129,38 +145,30 @@ export function ContactFormBlock({
               rows={5}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-[12px] border border-[color:var(--color-border)] bg-[color:var(--color-canvas)] p-4 text-sm text-[color:var(--color-ink)]"
+              className="nm-inset w-full rounded-[20px] p-5 text-sm text-[color:var(--nm-ink)]"
             />
           </div>
 
           {feedback && (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`rounded-[12px] px-4 py-3 text-sm font-medium ${
-                status === "sent"
-                  ? "bg-emerald-50 text-emerald-900 border border-emerald-200"
-                  : "bg-red-50 text-red-900 border border-red-200"
-              }`}
-            >
+            <SoftAlert tone={status === "sent" ? "success" : "error"}>
               {feedback}
-            </div>
+            </SoftAlert>
           )}
 
           <button
             type="submit"
             disabled={status === "sending"}
-            className="on-dark btn-primary-dark inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-semibold disabled:opacity-60"
+            className="nm-btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[15px] font-bold"
           >
             {status === "sent" ? (
-              <Check className="h-4 w-4 text-[color:var(--color-accent-on-dark)]" />
+              <Check className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Send className="h-4 w-4 text-[color:var(--color-accent-on-dark)]" />
+              <Send className="h-4 w-4" aria-hidden="true" />
             )}
             <span>{status === "sending" ? "Sending..." : submitLabel}</span>
           </button>
         </form>
       </div>
-    </section>
+    </SectionReveal>
   );
 }
